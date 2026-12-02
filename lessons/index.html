@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生成式世界模型：从神经游戏引擎到实时可玩世界 · 讲义目录 · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html" class="cur">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="_1">生成式世界模型：从神经游戏引擎到实时可玩世界 · 讲义目录</h1>
+<blockquote>
+<p>12 章 · 12 个动画（GIF + 可交互页面）· 26 张静态图 · 24 张复习卡片 · 覆盖 GameNGen、Genie、DIAMOND、Cosmos / LTX-Video tokenizer、Diffusion Forcing、CausVid、Self Forcing、LingBot-World、Matrix-Game 2.0 / 3.0、minWM、WorldMem、Physics-IQ、WorldMemBench、Dreamer 4 等 31 篇论文</p>
+</blockquote>
+<h2 id="_2">这本书讲什么</h2>
+<p>从"交互式世界模型到底在学什么函数"讲起：一个能被按键操控的视频生成器，必须因果、必须在 40 毫秒内出一帧。然后沿着 2024–2026 年的路线，一个零件一个零件地拆：视频怎么压缩、离散路线为什么慢、连续扩散怎么接动作、每帧独立加噪怎么统一各种生成方式、少步蒸馏和 Self Forcing 怎么把 100 秒压到 0.7 秒、KV cache 和 sink 怎么做实时。最后三章讲还没解决的问题：长时记忆、评测失真，以及 2026 年"像素模型只当渲染器"的路线分叉。</p>
+<ul>
+<li><strong>适合谁</strong>：会扩散模型的基础（DDPM、DDIM、CFG、DiT、少步生成），缺的部分在 <a href="https://wikieden.github.io/diffusion-from-scratch/lessons/index.html">《从零读懂扩散模型》</a> 补；世界模型的流派划分见 <a href="https://wikieden.github.io/world-models-wam/lessons/index.html">《世界模型与 WAM 流派》</a>；</li>
+<li><strong>读完能做什么</strong>：读懂 2025–2026 年交互式世界模型论文的方法一节和速度表（首帧延迟、吞吐、步数、分块各指什么），说清楚一个开源项目（minWM、Matrix-Game）从文生视频底座到实时世界模型的每一步，看到新系统的数字知道先问什么；</li>
+<li><strong>怎么读</strong>：按章顺序读。每章先看讲解和动画，再自己做练习，最后用复习卡片隔几天考自己。</li>
+</ul>
+<h2 id="_3">讲解的特点</h2>
+<ul>
+<li><strong>一次一小步</strong>：每个概念按"白话类比 → 公式（每个符号说清楚怎么读）→ 小数字亲手算一遍 → 一句话"讲。</li>
+<li><strong>关键机制都有图和动画</strong>：误差怎么滚雪球、9 帧怎么压成 3 帧、LAM 码字怎么被自动发现、一步去噪为什么糊、调度矩阵怎么走、三种动作注入、分块和 KV 窗口、块因果 mask、去—回轨迹上的记忆检索、冻结模型骗过指标，都配了静态图（<code>notes/figures/</code>）和可以拖动的交互动画。</li>
+<li><strong>对照原文</strong>：讲到论文的地方标本地文本行号（如 GameNGen L159–L160），只来自调研报告、没打开原文的数字明确标出。</li>
+<li><strong>保留真实的学习过程</strong>：练习与作答记录里是学习时的原话、对错和点评。</li>
+<li><strong>术语不设门槛</strong>：缩写第一次出现就给英文全称并逐词解释，全书缩写见 <a href="../lessons/appendix-glossary.html">缩写与术语表</a>。</li>
+<li><strong>每章都有代码对照</strong>：<code>solutions/chapter-code/</code> 每章一个 NumPy 模块 + notebook，配测试核对和讲义一致；只算讲过的例子，不提前给练习答案。</li>
+<li><strong>每章收尾有口诀</strong>：全部口诀汇总在本页末尾。</li>
+</ul>
+<h2 id="_4">示例动画</h2>
+<table>
+<tr>
+<td width="33%" valign="top"><img src="../animations/01-video-vs-world.gif" width="100%" alt="第 1 章 · 录像 vs 游戏"><br><b>第 1 章 · 录像 vs 游戏</b><br>同样 8 帧：一次画完 vs 逐帧听按键<br><a href="../lessons/01-video-vs-world.html">讲义</a> · <a href="../animations/01-video-vs-world.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/05-diffusion-forcing.gif" width="100%" alt="第 5 章 · Diffusion Forcing"><br><b>第 5 章 · Diffusion Forcing</b><br>调度矩阵：全序列、自回归、金字塔<br><a href="../lessons/05-diffusion-forcing.html">讲义</a> · <a href="../animations/05-diffusion-forcing.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/07-self-forcing.gif" width="100%" alt="第 7 章 · Self Forcing"><br><b>第 7 章 · Self Forcing</b><br>训练时用真帧还是自己画的帧<br><a href="../lessons/07-self-forcing.html">讲义</a> · <a href="../animations/07-self-forcing.html">▶ 交互</a></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="../animations/08-realtime.gif" width="100%" alt="第 8 章 · 实时系统工程"><br><b>第 8 章 · 实时系统工程</b><br>分块大小：吞吐和首帧延迟的拉锯<br><a href="../lessons/08-realtime.html">讲义</a> · <a href="../animations/08-realtime.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/10-memory.gif" width="100%" alt="第 10 章 · 长时记忆"><br><b>第 10 章 · 长时记忆</b><br>去—回轨迹：滑动窗口 vs 检索<br><a href="../lessons/10-memory.html">讲义</a> · <a href="../animations/10-memory.html">▶ 交互</a></td>
+<td width="33%" valign="top"><img src="../animations/11-evaluation.gif" width="100%" alt="第 11 章 · 评测"><br><b>第 11 章 · 评测</b><br>冻结画面骗过回访一致性<br><a href="../lessons/11-evaluation.html">讲义</a> · <a href="../animations/11-evaluation.html">▶ 交互</a></td>
+</tr>
+</table>
+
+<p>全部动画见 <a href="../animations/index.html">动画目录</a>。</p>
+<h2 id="_5">其他入口</h2>
+<ul>
+<li>复习卡片：<a href="../review.html">../review.md</a>（编号 G01 起）</li>
+<li>缩写与术语表：<a href="../lessons/appendix-glossary.html">appendix-glossary.md</a></li>
+<li>2026 年调研报告与学习计划：../00-survey-2026.md、../study-plan.md</li>
+<li>代码对照：../../solutions/chapter-code/</li>
+</ul>
+<h2 id="_6">全流程总览</h2>
+<pre><code> 问题               零件（2026 年的通用配方）                               没解决的
+┌──────────┐  ┌──────────────────────────────────────────────────┐  ┌──────────────┐
+│ 1 录像 vs │  │ 2 tokenizer → 4 扩散底座 → 5 因果化 → 7 少步蒸馏   │  │ 10 长时记忆   │
+│   游戏    │─▶│      ↑ 3 离散路线（前史）   6 动作注入  8 实时工程  │─▶│ 11 评测       │
+│          │  │              9 全流程：minWM / Matrix-Game          │  │ 12 路线之争   │
+└──────────┘  └──────────────────────────────────────────────────┘  └──────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>做什么</th>
+<th>为什么</th>
+<th>章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定义</td>
+<td>学 <span class="arithmatex">\(q(o_n \mid o_{&lt;n}, a_{\le n})\)</span></td>
+<td>因果 + 每帧约 40 ms</td>
+<td>1</td>
+</tr>
+<tr>
+<td>压缩</td>
+<td>因果 3D VAE，时间 4×、空间 8×8</td>
+<td>算得动；能流式解码</td>
+<td>2</td>
+</tr>
+<tr>
+<td>生成</td>
+<td>连续潜空间扩散（离散 MaskGIT 太慢）</td>
+<td>画质好、能少步</td>
+<td>3、4</td>
+</tr>
+<tr>
+<td>因果化</td>
+<td>每帧独立噪声、块因果 mask</td>
+<td>能自回归、能用 KV cache、不漂</td>
+<td>5</td>
+</tr>
+<tr>
+<td>动作</td>
+<td>adaLN / cross-attn / Plücker</td>
+<td>每帧都听最新的按键</td>
+<td>6</td>
+</tr>
+<tr>
+<td>提速</td>
+<td>DMD、Self Forcing，1–4 步</td>
+<td>首帧从 100 秒到 0.7 秒</td>
+<td>7</td>
+</tr>
+<tr>
+<td>工程</td>
+<td>分块、滚动 KV cache、sink、VAE 缓存</td>
+<td>吞吐和延迟都达标</td>
+<td>8</td>
+</tr>
+<tr>
+<td>拼装</td>
+<td>相机控制 → AR → 少步初始化 → 非对称 DMD</td>
+<td>一条可复现的流水线</td>
+<td>9</td>
+</tr>
+<tr>
+<td>记忆</td>
+<td>检索 / 压缩 / 3D 缓存</td>
+<td>转回来还是原来那面墙</td>
+<td>10</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>多维度、防作弊、看物理</td>
+<td>单一指标会被骗</td>
+<td>11</td>
+</tr>
+<tr>
+<td>前沿</td>
+<td>像素当渲染器；像素 vs 表征</td>
+<td>状态交给谁</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_7">目录</h2>
+<table>
+<thead>
+<tr>
+<th>章</th>
+<th>主题</th>
+<th>一句话精要</th>
+<th>动画</th>
+<th>卡片</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../lessons/01-video-vs-world.html">01</a></td>
+<td>录像 vs 游戏：交互式世界模型在学什么</td>
+<td><span class="arithmatex">\(q(o_n \mid o_{&lt;n}, a_{\le n})\)</span>：看着旧画面和刚按的键画下一帧；训练喂真帧、玩时喂自己的帧，误差滚雪球</td>
+<td><a href="../animations/01-video-vs-world.html">▶</a></td>
+<td>G01–G03</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/02-tokenizer.html">02</a></td>
+<td>Tokenizer：把视频压成潜变量</td>
+<td>压缩比 = 时×高×宽×3÷通道；连续比离散重建好 2.5–4 dB；时间 4× 让按键至少等 4 帧</td>
+<td><a href="../animations/02-tokenizer.html">▶</a></td>
+<td>G04–G05</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/03-genie-lam.html">03</a></td>
+<td>Genie：离散 token、MaskGIT 和潜在动作</td>
+<td>LAM 码本只有 8 格，无标签视频里学出按键；MaskGIT 每帧 25 步，约 1 FPS</td>
+<td><a href="../animations/03-genie-lam.html">▶</a></td>
+<td>G06–G07</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/04-diffusion-wm.html">04</a></td>
+<td>DIAMOND 与 GameNGen：连续扩散当世界模型</td>
+<td>一步去噪 = 后验均值会糊；GameNGen 4 步 50 ms、20 FPS；历史加噪防漂移</td>
+<td><a href="../animations/04-diffusion-wm.html">▶</a></td>
+<td>G08–G09</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/05-diffusion-forcing.html">05</a></td>
+<td>Diffusion Forcing：每一帧自己的噪声等级</td>
+<td>每帧独立噪声等级，全序列 / 逐帧 / 金字塔都是特例；调度矩阵换生成方式不重训</td>
+<td><a href="../animations/05-diffusion-forcing.html">▶</a></td>
+<td>G10–G11</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/06-action-injection.html">06</a></td>
+<td>动作怎么送进模型：adaLN、cross-attention、Plücker</td>
+<td>adaLN 全局调制、cross-attn 各自提问、Plücker 逐像素光线；冻结主干只训 adapter</td>
+<td><a href="../animations/06-action-injection.html">▶</a></td>
+<td>G12–G13</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/07-self-forcing.html">07</a></td>
+<td>蒸馏到少步因果：DMD → CausVid → Self Forcing</td>
+<td>DMD 用两个打分之差推学生；Self Forcing 训练时就用自己的帧，同速质量回升</td>
+<td><a href="../animations/07-self-forcing.html">▶</a></td>
+<td>G14–G15</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/08-realtime.html">08</a></td>
+<td>实时系统工程：分块、KV cache、sink</td>
+<td>吞吐和首帧延迟两本账；滚动 KV cache 平方变线性；首帧钉成 sink</td>
+<td><a href="../animations/08-realtime.html">▶</a></td>
+<td>G16–G17</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/09-full-stack.html">09</a></td>
+<td>全流程开源框架：minWM 与 Matrix-Game</td>
+<td>minWM 四阶段：相机控制 → 因果化 → 少步初始化 → 非对称 DMD；Matrix-Game 误差缓冲</td>
+<td><a href="../animations/09-full-stack.html">▶</a></td>
+<td>G18–G19</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/10-memory.html">10</a></td>
+<td>长时记忆：转回来还是不是原来那面墙</td>
+<td>漂移 vs 遗忘；WorldMem 按视野重叠减时差挑记忆帧；五条记忆路线</td>
+<td><a href="../animations/10-memory.html">▶</a></td>
+<td>G20–G21</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/11-evaluation.html">11</a></td>
+<td>评测：指标会被作弊，物理和画质是两回事</td>
+<td>冻结画面骗过回访一致性；Physics-IQ 最好 29.5%；多次回访越来越差</td>
+<td><a href="../animations/11-evaluation.html">▶</a></td>
+<td>G22–G23</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/12-frontier.html">12</a></td>
+<td>前沿与路线之争：渲染器、状态机和 agent</td>
+<td>Dreamer 4 在想象里挖钻石；像素模型当渲染器不当状态机；像素 vs 表征</td>
+<td><a href="../animations/12-frontier.html">▶</a></td>
+<td>G24</td>
+<td>✅ 讲解完，练习待作答</td>
+</tr>
+<tr>
+<td><a href="../lessons/appendix-glossary.html">附录</a></td>
+<td>缩写与术语表</td>
+<td>85 个缩写、22 个术语</td>
+<td>—</td>
+<td>—</td>
+<td>随讲随补</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">后续大纲</h2>
+<p>12 章讲解已全部写完。练习作答后按答错、卡住的地方补复习卡片；动手里程碑 GW-M0–M9、GW-G1–G2 见 study-plan，做完后把实验结果补进对应章节。</p>
+<h2 id="_9">口诀汇总</h2>
+<p><strong>第 1 章 · 录像 vs 游戏</strong></p>
+<blockquote>
+<p>录像只能看，游戏听你按；<br />
+模型学的是 <span class="arithmatex">\(q\)</span>：旧画面 + 新按键 → 下一帧；看不见内存只看像素，一帧一帧、四十毫秒。</p>
+<p>练车有人扶，上路自己扛：训练喂真帧，玩时喂自己，误差滚雪球；</p>
+<p>五个零件一条线：压缩、底座、因果、蒸馏、动作。</p>
+</blockquote>
+<p><strong>第 2 章 · Tokenizer</strong></p>
+<blockquote>
+<p>视频先打包，像素压成箱：时乘高乘宽乘三，除以通道数；</p>
+<p>离散查色卡，VQ 找最近、FSQ 逐维取整；</p>
+<p>连续重建好、还能少步蒸，所以都用它；</p>
+<p>因果 VAE 首帧单独，时间压四倍，按键至少等四帧。</p>
+</blockquote>
+<p><strong>第 3 章 · Genie</strong></p>
+<blockquote>
+<p>三件套：压画面、猜动作、MaskGIT 往下画；</p>
+<p>码本只有八格宽，装不下画面只装"变"，无标签里学出按键；</p>
+<p>刮刮乐一帧二十五，十亿参数跑一遍，所以只有一帧每秒；</p>
+<p>真动作减随机动作，PSNR 差多少，就是有多可控。</p>
+</blockquote>
+<p><strong>第 4 章 · DIAMOND 与 GameNGen</strong></p>
+<blockquote>
+<p>临摹不拼图：历史拼通道，动作进归一，EDM 少步也不晃；</p>
+<p>一步是均值，两种可能叠成糊，多步才落到一边；</p>
+<p>SD 去文本，按键当 token，四步五十毫秒、二十帧；</p>
+<p>历史故意加点噪，告诉模型脏几分，画歪了也能拉回来。</p>
+</blockquote>
+<p><strong>第 5 章 · Diffusion Forcing</strong></p>
+<blockquote>
+<p>加噪是毛玻璃，时间上遮是预测，噪声上遮是扩散；</p>
+<p>每帧各抽各的噪，一个模型四种用：全序列、逐帧、金字塔；</p>
+<p>调度矩阵一行行，近处清楚远处糊，换张矩阵不重训；</p>
+<p>历史留点噪，画歪能拉回；全遮当无条件，历史也能做引导。</p>
+</blockquote>
+<p><strong>第 6 章 · 动作怎么送进模型</strong></p>
+<blockquote>
+<p>按钮 multi-hot，方向盘连续，几何动作换位姿；</p>
+<p>adaLN 调音量全帧一起推，cross-attn 每个 token 自己问；</p>
+<p>Plücker 一像素一光线，转头改方向，平移改力矩；</p>
+<p>主干冻住只训小 adapter，游戏学控制，真视频学外观。</p>
+</blockquote>
+<p><strong>第 7 章 · 蒸馏到少步因果</strong></p>
+<blockquote>
+<p>两个评委打分差：真画减你画，推着学生走；不抄老师每一笔，只求分布对得上；</p>
+<p>双向老师教因果，块内互看块间只看前，ODE 起步 DMD 收尾；</p>
+<p>训练就用自己画，历史一致不偏差；</p>
+<p>只传最后一步梯度，退出步随机抽；老师看片段，学生跑四分钟。</p>
+</blockquote>
+<p><strong>第 8 章 · 实时系统工程</strong></p>
+<blockquote>
+<p>实时两本账：吞吐过播放，首帧要够快；块大出得多，第一盘等得久；</p>
+<p>因果才能存 KV，滚动窗口扔最旧，平方变线性；</p>
+<p>首帧统计不一样，要么训练先习惯，要么钉成 sink；缓存六帧刚刚好；</p>
+<p>蒸馏砍大头，VAE 缓存、动作减半、少一步，一刀刀省到二十五。</p>
+</blockquote>
+<p><strong>第 9 章 · 全流程开源框架</strong></p>
+<blockquote>
+<p>量产车改赛车：先装方向盘，再改单行道，最后调引擎；</p>
+<p>双向先学听相机，块内互看块间只看前；</p>
+<p>ODE 或一致性，从 AR 老师学跳步；非对称 DMD，双向老师把质量拉回来；</p>
+<p>引擎录千小时，键鼠一毫秒不差；误差攒进缓冲区，拿自己的错来练。</p>
+</blockquote>
+<p><strong>第 10 章 · 长时记忆</strong></p>
+<blockquote>
+<p>漂移是画坏，遗忘是记不住；窗口加 sink 只防崩；</p>
+<p>记忆库存位姿和时间，视野重叠减时差，挑一张删一批像的；</p>
+<p>压缩稀疏省算力，3D 缓存最硬但怕动，几何对齐能叠加；</p>
+<p>记得多就跑得慢，基准一测：回访一次比一次差。</p>
+</blockquote>
+<p><strong>第 11 章 · 评测</strong></p>
+<blockquote>
+<p>三层考试：车干净、会倒库、能上班；</p>
+<p>白卷一致性满分：冻住不动骗回访，加上运动量和相机跟随才露馅；</p>
+<p>画得像不等于动得对，最好三成；颜色大小速度形状，按案例套不懂规律；</p>
+<p>离开再回来，回一次差一次，静态记得住，动态更难。</p>
+</blockquote>
+<p><strong>第 12 章 · 前沿与路线之争</strong></p>
+<blockquote>
+<p>模拟器里练钻石：因果压缩、每帧各噪、少步跳，九秒六记忆，百小时标签够；</p>
+<p>闭源数字先查源：Genie 3 有七二零，Genie 4 全没给；</p>
+<p>像素当画师不当账房：引擎管逻辑、导演管目标、点云管几何；</p>
+<p>给人看画像素，做规划看表征，两样都要就混合；看到新数字，先问解码、多卡、分辨率。</p>
+</blockquote>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

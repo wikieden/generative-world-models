@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">三种训练方式的区别：训练时“过去的帧”从哪来</text>
+<text x="16.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">Self Forcing 图 1 的意思：TF 和 DF 训练时看的都是真实帧，推理时看的却是自己画的帧（exposure bias）；SF 训练时就用自己画的。</text>
+<text x="200.0" y="106.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#2563eb" text-anchor="end" font-weight="bold">Teacher Forcing</text>
+<rect x="220.0" y="78.0" width="64.0" height="48.0" rx="6" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="252.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="300.0" y="78.0" width="64.0" height="48.0" rx="6" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="332.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="380.0" y="78.0" width="64.0" height="48.0" rx="6" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="412.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="460.0" y="78.0" width="64.0" height="48.0" rx="6" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="492.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="540.0" y="78.0" width="64.0" height="48.0" rx="6" fill="#fff" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" opacity="1"/>
+<text x="572.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="middle" font-weight="normal">待画</text>
+<text x="630.0" y="100.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">上下文 = 真实帧（干净）</text>
+<text x="630.0" y="120.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal">推理时对不上 ✗</text>
+<text x="200.0" y="196.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#16a34a" text-anchor="end" font-weight="bold">Diffusion Forcing</text>
+<rect x="220.0" y="168.0" width="64.0" height="48.0" rx="6" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.25"/>
+<text x="252.0" y="198.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="300.0" y="168.0" width="64.0" height="48.0" rx="6" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.7"/>
+<text x="332.0" y="198.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="380.0" y="168.0" width="64.0" height="48.0" rx="6" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.55"/>
+<text x="412.0" y="198.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="460.0" y="168.0" width="64.0" height="48.0" rx="6" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.4"/>
+<text x="492.0" y="198.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">真实</text>
+<rect x="540.0" y="168.0" width="64.0" height="48.0" rx="6" fill="#fff" stroke="#16a34a" stroke-width="2" stroke-dasharray="4 3" opacity="1"/>
+<text x="572.0" y="198.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="middle" font-weight="normal">待画</text>
+<text x="630.0" y="190.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">上下文 = 真实帧（各加各的噪）</text>
+<text x="630.0" y="210.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#dc2626" text-anchor="start" font-weight="normal">推理时对不上 ✗</text>
+<text x="200.0" y="286.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14" fill="#ea580c" text-anchor="end" font-weight="bold">Self Forcing</text>
+<rect x="220.0" y="258.0" width="64.0" height="48.0" rx="6" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.45"/>
+<text x="252.0" y="288.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">生成</text>
+<rect x="300.0" y="258.0" width="64.0" height="48.0" rx="6" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.45"/>
+<text x="332.0" y="288.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">生成</text>
+<rect x="380.0" y="258.0" width="64.0" height="48.0" rx="6" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.45"/>
+<text x="412.0" y="288.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">生成</text>
+<rect x="460.0" y="258.0" width="64.0" height="48.0" rx="6" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.45"/>
+<text x="492.0" y="288.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">生成</text>
+<rect x="540.0" y="258.0" width="64.0" height="48.0" rx="6" fill="#fff" stroke="#ea580c" stroke-width="2" stroke-dasharray="4 3" opacity="1"/>
+<text x="572.0" y="288.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#ea580c" text-anchor="middle" font-weight="normal">待画</text>
+<text x="630.0" y="280.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="start" font-weight="normal">上下文 = 自己刚画出来的帧</text>
+<text x="630.0" y="300.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="normal">推理时一致 ✓</text>
+</svg>

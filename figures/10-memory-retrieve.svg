@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">去—回轨迹：滑动窗口记得的都是背对着的画面，检索能找回第 0 帧</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">俯视玩具（ch10_memory.py）：朝东走 20 帧、掉头走回来、在起点转回朝东。WorldMem 按“视野重叠 − 时间差”打分挑 4 帧。</text>
+<line x1="60.0" y1="190.0" x2="690.0" y2="190.0" stroke="#e5e7eb" stroke-width="18"/>
+<polygon points="90.0,190.0 217.3,317.2 227.4,306.3 236.5,294.5 244.7,282.1 251.7,269.0 257.7,255.4 262.5,241.3 266.2,226.9 268.6,212.3 269.8,197.4 269.8,182.6 268.6,167.7 266.2,153.1 262.5,138.7 257.7,124.6 251.7,111.0 244.7,97.9 236.5,85.5 227.4,73.7 217.3,62.8" fill="#16a34a" stroke="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.1"/>
+<circle cx="90.0" cy="178.0" r="6" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+<line x1="90.0" y1="178.0" x2="112.0" y2="178.0" stroke="#ea580c" stroke-width="2"/>
+<circle cx="120.0" cy="178.0" r="6" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+<line x1="120.0" y1="178.0" x2="142.0" y2="178.0" stroke="#ea580c" stroke-width="2"/>
+<circle cx="150.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="180.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="210.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="240.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="270.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="300.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="330.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="360.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="390.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="420.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="450.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="480.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="510.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="540.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="570.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="600.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="630.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="660.0" cy="178.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="660.0" cy="190.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="660.0" cy="190.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="660.0" cy="190.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="660.0" cy="190.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="630.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="600.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="570.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="540.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="510.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="480.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="450.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="420.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="390.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="360.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="330.0" cy="202.0" r="6" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+<line x1="330.0" y1="202.0" x2="308.0" y2="202.0" stroke="#ea580c" stroke-width="2"/>
+<circle cx="300.0" cy="202.0" r="6" fill="#ea580c" stroke="#fff" stroke-width="1"/>
+<line x1="300.0" y1="202.0" x2="278.0" y2="202.0" stroke="#ea580c" stroke-width="2"/>
+<circle cx="270.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="240.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="210.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="180.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="150.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="120.0" cy="202.0" r="3.5" fill="#6b7280" stroke="#fff" stroke-width="1"/>
+<circle cx="90.0" cy="202.0" r="6" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+<line x1="90.0" y1="202.0" x2="68.0" y2="202.0" stroke="#2563eb" stroke-width="2"/>
+<circle cx="90.0" cy="190.0" r="6" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+<line x1="90.0" y1="190.0" x2="74.4" y2="174.4" stroke="#2563eb" stroke-width="2"/>
+<circle cx="90.0" cy="190.0" r="6" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+<line x1="90.0" y1="190.0" x2="90.0" y2="168.0" stroke="#2563eb" stroke-width="2"/>
+<circle cx="90.0" cy="190.0" r="6" fill="#2563eb" stroke="#fff" stroke-width="1"/>
+<line x1="90.0" y1="190.0" x2="105.6" y2="174.4" stroke="#2563eb" stroke-width="2"/>
+<text x="100.0" y="340.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="normal">绿色扇形 = 现在的视野（起点、朝东）</text>
+<line x1="560.0" y1="296.0" x2="582.0" y2="296.0" stroke="#ea580c" stroke-width="2.5"/>
+<text x="588.0" y="300.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">WorldMem 挑的：[0, 34, 35, 1]</text>
+<line x1="560.0" y1="314.0" x2="582.0" y2="314.0" stroke="#2563eb" stroke-width="2.5"/>
+<text x="588.0" y="318.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">滑动窗口：[42, 43, 44, 45]</text>
+<text x="560.0" y="255.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">上排 = 去程（朝东）；下排 = 回程（朝西）</text>
+</svg>

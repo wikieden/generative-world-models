@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作注入</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 6 章 · 同一个按键，三种送进模型的方式</h1>
+<p class="sub">配套讲义：<a href="../lessons/06-action-injection.html">第 6 章 · 动作怎么送进模型：adaLN、cross-attention、Plücker</a>。中间 4×4 的格子是一帧的画面 token。按下“W（前进）”之后：adaLN 让所有 token 一起被同一组缩放平移；cross-attention 让每个 token 自己去问“键盘”和“鼠标”两个动作 token；Plücker 给每个 token 一条光线方向。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="m">方式</label><select id="m"><option value="0">adaLN</option><option value="1">cross-attention</option><option value="2">Plücker</option></select><label for="yaw">视角偏航（度）</label><input type="range" id="yaw" min="-30" max="30" step="5" value="0"><span id="yawv">0</span></div>
+<p class="note">看点：① adaLN：16 个格子颜色变化一模一样——动作是全局的；② cross-attention：每个格子连向两个动作 token 的粗细不同；③ Plücker：转动“视角偏航”，每个格子的光线方向都跟着转，而且左右两边方向不一样——这是几何信息，adaLN 给不了。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['m','yaw'],F=[[0,0],[1,0],[2,0],[2,15],[2,-20],[2,30]];
+function render(m,yaw){m=+m;yaw=+yaw;const x0=200,y0=70,cw=58;seed(5);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=x0+j*cw,y=y0+i*cw,base=.25+.4*rnd();
+  if(m==0){R(x,y,cw-6,cw-6,'var(--accent)',Math.min(.95,base*1.6+.1))}
+  else R(x,y,cw-6,cw-6,'var(--accent)',base);
+  if(m==2){const cx=x+cw/2-3,cy=y+cw/2-3,ang=(yaw+(j-1.5)*12)*Math.PI/180,v=(i-1.5)*6;AR(cx-12*Math.sin(ang),cy+v*.4+12*Math.cos(ang)*.2,cx+14*Math.sin(ang),cy-16*Math.cos(ang)*.6,'var(--teal)',1.6)}}
+ if(m==0){R(30,140,130,60,'var(--warm)',.85);T('W → γ, β',95,175,'middle','num');AR(162,170,196,170,'var(--warm)',2);T('所有 token：h ← LN(h)·(1+γ)+β',x0,y0+4*cw+22,'start','m')}
+ if(m==1){const at=[[30,100,'键盘 W'],[30,220,'鼠标 Δ']];at.forEach(a=>{R(a[0],a[1],120,40,'var(--purple)',.85);T(a[2],a[0]+60,a[1]+25,'middle','m')});
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){const w=.5+.5*Math.sin(i*1.7+j*2.3);L(150,120,x0+j*cw+10,y0+i*cw+20,'var(--purple)',.3+3*w);L(150,240,x0+j*cw+10,y0+i*cw+30,'var(--teal)',.3+3*(1-w))}
+  T('每个 token 自己决定听谁的（线越粗越听）',x0,y0+4*cw+22,'start','m')}
+ if(m==2)T(`相机偏航 ${yaw}°：每个像素一条光线 (d, o×d)，左右方向不同`,x0,y0+4*cw+22,'start','m');
+ cap(['adaLN：一个动作，整帧统一调制','cross-attention：画面 token 向动作 token 提问','Plücker：几何动作逐像素对齐'][m])}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

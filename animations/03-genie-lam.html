@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潜在动作模型</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 3 章 · LAM：只看前后两帧，自己发明出 8 个“按键”</h1>
+<p class="sub">配套讲义：<a href="../lessons/03-genie-lam.html">第 3 章 · Genie：离散 token、MaskGIT 和潜在动作</a>。一维走廊里的小人（橙点）。LAM 编码器看第 t 帧和第 t+1 帧，算出“变了什么”，再吸附到 8 个码字之一。训练时没有任何动作标签。拖“第几个样本”一个个看。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="i">第几个样本</label><input type="range" id="i" min="0" max="7" step="1" value="0"><span id="iv">0</span><label><input type="checkbox" id="cb"> 显示码本使用次数</label></div>
+<p class="note">看点：① 左、不动、右、跳四种变化各吸附到一个固定码字；② 码本有 8 格，只有 4 格被用到——瓶颈够窄，码字只能装“变化”；③ 推理时把编码器扔掉，玩家直接按 0–7，动力学模型照着码字画下一帧。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['i','cb'],F=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,1]];
+const S=[[5,-1],[9,1],[3,0],[7,2],[12,-1],[2,1],[10,2],[6,0]],CODE={'-1':2,'0':3,'1':4,'2':5},NM={'-1':'左','0':'不动','1':'右','2':'跳'};
+function strip(y,p,lab){T(lab,30,y-8,'start','m');for(let j=0;j<16;j++)R(30+j*24,y,22,22,'var(--line)',.35);C(30+p*24+11,y+11,8,'var(--warm)',1)}
+function render(i,cb){i=+i;const [p,a]=S[i],q=Math.max(0,Math.min(15,p+a));
+ strip(70,p,'第 t 帧');strip(130,q,'第 t+1 帧');
+ R(440,70,200,82,'var(--accent-bg)',1);T('LAM 编码器',540,100,'middle','m');T(`变化量 = ${q-p>0?'+':''}${q-p}`,540,128,'middle','num');
+ AR(420,100,438,100,'var(--accent)');
+ T('码本（8 个码字）',30,205,'start','m');const cnt=[0,0,0,0,0,0,0,0];for(let j=0;j<=i;j++)cnt[CODE[S[j][1]]]++;
+ for(let c=0;c<8;c++){const on=c==CODE[a];R(30+c*76,215,66,46,on?'var(--accent)':'var(--line)',on?.9:.4);T(`码字 ${c}`,63+c*76,243,'middle','s');if(cb)T(cnt[c]?`用了 ${cnt[c]} 次`:'空',63+c*76,282,'middle','s')}
+ AR(540,152,63+CODE[a]*76,212,'var(--accent)',1.5);
+ T(`真动作（模型看不到）：${NM[a]}`,30,320,'start','m');cap(`样本 ${i+1}：前后两帧差 ${q-p} 格 → 码字 ${CODE[a]}`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

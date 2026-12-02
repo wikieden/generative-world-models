@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实时流式</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 8 章 · 分块大小：吞吐和首帧延迟的拉锯</h1>
+<p class="sub">配套讲义：<a href="../lessons/08-realtime.html">第 8 章 · 实时系统工程：分块、KV cache、sink</a>。上面是 GPU 时间线：每块 c 个潜变量帧（= 4c 个像素帧），算完一块才能播这一块。下面是播放时间线（24 FPS）。编的耗时模型：每步 20 ms 固定开销 + 每个潜变量帧 8 ms，4 步，再加解码。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="c">每块几个潜变量帧 c</label><input type="range" id="c" min="1" max="6" step="1" value="1"><span id="cv">1</span><label for="w">KV 窗口（帧）</label><input type="range" id="w" min="3" max="8" step="1" value="6"><span id="wv">6</span><label><input type="checkbox" id="sk"> 保留 sink 帧</label></div>
+<p class="note">看点：① c = 1：第一帧最快出来，但固定开销每块都要付一次，吞吐低；② c 变大：吞吐上去了，按下按键后要等一整块才看到反应；③ 下面的 KV 窗口：满了就扔最旧的；勾上 sink，第 0 帧永远留着，防止统计量漂移。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['c','w','sk'],F=[[1,6,0],[2,6,0],[3,6,0],[6,6,0],[3,6,1],[3,4,1]];
+function tm(c){const t=4*(20+8*c)+6*c;return[t,c*4/(t/1000)]}
+function render(c,w,sk){c=+c;w=+w;sk=+sk;const [t,fps]=tm(c),sc=520/1000,x0=120;
+ T('GPU 计算',20,80,'start','m');T('屏幕播放',20,140,'start','m');
+ let x=0,k=0;while(x+t<=1000){R(x0+x*sc,62,t*sc-2,28,k%2?'var(--accent)':'var(--teal)',.8);T(`块 ${k}`,x0+(x+t/2)*sc,81,'middle','s');x+=t;k++}
+ let px=t,f=0;while(px<1000){const d=1000/24;R(x0+px*sc,122,Math.max(1,d*sc-1),28,'var(--warm)',.7);px+=d;f++}
+ L(x0+t*sc,56,x0+t*sc,156,'var(--bad)',1.5,'4 3');T(`首帧延迟 ${t.toFixed(0)} ms`,x0+t*sc+4,172,'start','s');T('0',x0,104,'middle','s');T('1 秒',x0+1000*sc,104,'middle','s');
+ T(`每块 ${c} 个潜变量帧 = ${4*c} 个像素帧；吞吐 ${fps.toFixed(1)} FPS ${fps>=24?'≥':'<'} 播放的 24 FPS`,x0,200,'start','m');
+ T(`KV cache（窗口 ${w} 帧）：生成到第 12 帧时还看得见`,20,250,'start','m');
+ const vis=[];if(sk)vis.push(0);for(let i=11;vis.length<w&&i>=(sk?1:0);i--)vis.push(i);
+ for(let i=0;i<12;i++){const on=vis.includes(i);R(40+i*52,262,44,34,on?(i==0&&sk?'var(--purple)':'var(--accent)'):'var(--line)',on?.85:.35);T(`f${i}`,62+i*52,284,'middle','s')}
+ if(sk)T('紫色 = sink：最开头的帧常驻，不被挤掉',40,320,'start','s');
+ cap(`c = ${c}：首帧 ${t.toFixed(0)} ms，吞吐 ${fps.toFixed(1)} FPS`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

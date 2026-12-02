@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="380" viewBox="0 0 900 380">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">GameNGen：4 步就够了，再多也不更好；1 步会掉 7 dB</text>
+<text x="16.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">纵轴 PSNR（论文表 1，越高越好）；横轴下方标每帧耗时 = 步数 × 10 ms + 解码 10 ms（单 TPU-v5）。“D” 是蒸馏后的 1 步模型。</text>
+<line x1="90.0" y1="300.0" x2="850.0" y2="300.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="304.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">24</text>
+<line x1="90.0" y1="252.0" x2="850.0" y2="252.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="256.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">26</text>
+<line x1="90.0" y1="204.0" x2="850.0" y2="204.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="208.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">28</text>
+<line x1="90.0" y1="156.0" x2="850.0" y2="156.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="160.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">30</text>
+<line x1="90.0" y1="108.0" x2="850.0" y2="108.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="112.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">32</text>
+<line x1="90.0" y1="60.0" x2="850.0" y2="60.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="64.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">34</text>
+<line x1="90.0" y1="300.0" x2="850.0" y2="300.0" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="90.0" y1="60.0" x2="90.0" y2="300.0" stroke="#1f2937" stroke-width="1.3"/>
+<text transform="translate(50.0,180.0) rotate(-90)" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle">PSNR（dB）</text>
+<text x="80.0" y="318.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="end" font-weight="normal">步数</text>
+<text x="80.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">每帧</text>
+<rect x="109.0" y="129.6" width="57.0" height="170.4" rx="3" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="137.5" y="124.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#7c3aed" text-anchor="middle" font-weight="normal">31.10</text>
+<text x="137.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">D</text>
+<text x="137.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">20 ms</text>
+<rect x="204.0" y="264.7" width="57.0" height="35.3" rx="3" fill="#dc2626" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="232.5" y="259.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#dc2626" text-anchor="middle" font-weight="normal">25.47</text>
+<text x="232.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">1</text>
+<text x="232.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">20 ms</text>
+<rect x="299.0" y="110.2" width="57.0" height="189.8" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="327.5" y="105.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="normal">31.91</text>
+<text x="327.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">2</text>
+<text x="327.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">30 ms</text>
+<rect x="394.0" y="94.1" width="57.0" height="205.9" rx="3" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="422.5" y="89.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#ea580c" text-anchor="middle" font-weight="normal">32.58</text>
+<text x="422.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">4</text>
+<text x="422.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">50 ms</text>
+<rect x="489.0" y="94.8" width="57.0" height="205.2" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="517.5" y="89.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="normal">32.55</text>
+<text x="517.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">8</text>
+<text x="517.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">90 ms</text>
+<rect x="584.0" y="97.4" width="57.0" height="202.6" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="612.5" y="92.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="normal">32.44</text>
+<text x="612.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">16</text>
+<text x="612.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">170 ms</text>
+<rect x="679.0" y="100.3" width="57.0" height="199.7" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="707.5" y="95.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="normal">32.32</text>
+<text x="707.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">32</text>
+<text x="707.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">330 ms</text>
+<rect x="774.0" y="103.4" width="57.0" height="196.6" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="802.5" y="98.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#2563eb" text-anchor="middle" font-weight="normal">32.19</text>
+<text x="802.5" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#1f2937" text-anchor="middle" font-weight="normal">64</text>
+<text x="802.5" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">650 ms</text>
+</svg>

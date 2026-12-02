@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 10 章 · 长时记忆：转回来还是不是原来那面墙 · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html" class="cur"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="10">第 10 章 · 长时记忆：转回来还是不是原来那面墙</h1><div class="run"><a class="btn" href="../animations/10-memory.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/generative-world-models/blob/main/code/notebooks/ch10_memory.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch10_memory.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/generative-world-models
+cd generative-world-models/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch10_memory.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：镜头转开再转回来，墙上的画还在吗？"不崩"和"记得住"有什么区别？检索、压缩、3D 缓存这几条记忆路线各自假设了什么？<br />
+讲解日期：2026-12-01 · 上一章：<a href="../lessons/09-full-stack.html">第 9 章 全流程开源框架</a> · 下一章：<a href="../lessons/11-evaluation.html">第 11 章 评测</a><br />
+对应原文：WorldMem <code>materials/text/papers/2504.12369-worldmem.txt</code> 摘要（L22–L33）、§1（L103–L124）、算法 1（L274–L295）、状态嵌入（L313–L317）；VMem <code>2506.18903-vmem.txt</code>（L74–L75）；Context-as-Memory <code>2506.03141-context-as-memory.txt</code>（L48–L53）；Long-Context SSM <code>2505.20171-long-context-ssm-world-models.txt</code>（L31–L56）；MoC <code>2508.21058-mixture-of-contexts.txt</code>（L61–L75）；Voyager <code>2506.04225-voyager.txt</code>（L73–L79）；Geometry Forcing <code>2507.07982-geometry-forcing.txt</code>（L29、L65）；GameNGen <code>2408.14837-gamengen.txt</code> 局限（L556–L569）；调研报告"记忆是 2026 年唯一被量化但没被解决的核心问题"一节<br />
+本章缩写：FOV = Field of View（视 / 场）；SSM = State Space Model（状态 / 空间 / 模型）；MoC = Mixture of Contexts（混合 / 上下文）；VMem = surfel-indexed View Memory（以面元为索引的视图记忆）；surfel = surface element（表面 / 元素，面元）；3DGS = 3D Gaussian Splatting（三维 / 高斯 / 泼溅）；VGGT = Visual Geometry Grounded Transformer（视觉 / 几何 / 落地 / Transformer）；FLOPs = Floating-Point Operations（浮点 / 运算次数）；RTFM = Real-Time Frame Model（实时 / 帧 / 模型）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>漂移 vs 遗忘：滑动窗口只防崩，不防忘</td>
+</tr>
+<tr>
+<td>2</td>
+<td>检索式记忆：WorldMem 按视野重叠挑历史帧</td>
+</tr>
+<tr>
+<td>3</td>
+<td>另外几条路：压缩 / 稀疏、3D 缓存、几何正则</td>
+</tr>
+<tr>
+<td>4</td>
+<td>记忆和实时的矛盾，以及基准怎么说</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="vs-2026-12-01">第一步：漂移 vs 遗忘：滑动窗口只防崩，不防忘（2026-12-01）</h3>
+<p><strong>类比：边走边记 vs 只记最近几步。</strong> 在一栋楼里逛，你只记得最近 3 秒看到的东西。转身回到起点，墙上原来挂的是什么画？你只能根据现在看到的"猜"一幅出来——很可能和原来那幅不一样。</p>
+<p>调研报告把"一致性"拆成两件事：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>是什么</th>
+<th>靠什么防</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>漂移</strong></td>
+<td>误差累积导致画质崩坏</td>
+<td>第 4、5、7、8 章：噪声增强、DF、Self Forcing、sink</td>
+</tr>
+<tr>
+<td><strong>遗忘</strong></td>
+<td>镜头转走再转回，场景被重新"编"了一遍</td>
+<td>本章：记忆机制</td>
+</tr>
+</tbody>
+</table>
+<p>第 8 章的滚动窗口 + sink 解决的是"不崩"，不是"记得住转开的地方"。GameNGen 只看最近 64 帧（3.2 秒，第 1 章），原文局限一节（L558–L569）承认：只要情境需要超过 3 秒的记忆，模型就会出错；而且<strong>再加长上下文收益很小</strong>（第 4 章表 2）。</p>
+<p><strong>例子</strong>（俯视玩具，代码见章末）：相机朝东走 20 帧，原地掉头，朝西走回来，回到起点再转回朝东，一共 46 帧。此时滑动窗口（最近 4 帧）是第 42–45 帧——都在掉头转身，和"现在朝东看到的那片区域"的视野重叠是 0、0、0、0.53。真正看过这片区域的第 0、1 帧早就不在窗口里了。</p>
+<p><strong>一句话</strong>：漂移是画坏了，遗忘是记不住；滑动窗口和 sink 防漂移，回访一致性要靠专门的记忆机制。</p>
+<h3 id="worldmem-2026-12-01">第二步：检索式记忆：WorldMem 按视野重叠挑历史帧（2026-12-01）</h3>
+<p><strong>类比：翻相册。</strong> 回到起点时，不是翻最近拍的几张，而是找"以前站在这儿、朝这个方向拍的那几张"。</p>
+<p><strong>WorldMem 的结构</strong>（L22–L33、L103–L124）：</p>
+<ul>
+<li><strong>记忆库</strong>：存下所有生成过的帧（潜变量），每一帧配上<strong>状态</strong>——相机位姿 <span class="arithmatex">\(p_i\)</span> 和时间戳 <span class="arithmatex">\(t_i\)</span>；</li>
+<li><strong>检索</strong>：按"视野重叠 + 时间远近"给每个记忆帧打分，挑几帧；</li>
+<li><strong>记忆注意力</strong>：正在生成的 token 对挑出来的记忆帧做 cross-attention；记忆帧的位姿用 Plücker 嵌入（第 6 章）、时间戳用正弦嵌入告诉模型（L313–L317），让模型知道"这帧是从哪、什么时候看的"。</li>
+</ul>
+<p><strong>算法 1</strong>（L274–L295）：</p>
+<div class="arithmatex">\[
+\alpha_i = o_i \cdot w_o - d_i \cdot w_t
+\]</div>
+<ul>
+<li><span class="arithmatex">\(o_i\)</span>：记忆帧 <span class="arithmatex">\(i\)</span> 和当前视角的 <strong>FOV 重叠率</strong>（蒙特卡洛撒点估计：两台相机都看得见的点占比）；</li>
+<li><span class="arithmatex">\(d_i = |t_i - t_c|\)</span>：时间差；<span class="arithmatex">\(w_o, w_t\)</span>：权重；</li>
+<li>贪心地挑 <span class="arithmatex">\(\alpha\)</span> 最高的一帧，然后<strong>把和它太像的候选删掉</strong>（重叠 &gt; 阈值），再挑下一帧——避免挑一堆几乎一样的帧。</li>
+</ul>
+<p><strong>例子</strong>（接第一步的玩具，挑 4 帧）：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>挑中的帧</th>
+<th>和当前视野的重叠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>滑动窗口</td>
+<td>[42, 43, 44, 45]</td>
+<td>0, 0, 0, 0.53</td>
+</tr>
+<tr>
+<td>WorldMem 检索</td>
+<td>[0, 34, 35, 1]</td>
+<td>1.00, 0.85, 0.82, 0.75</td>
+</tr>
+</tbody>
+</table>
+<p>找回了第 0、1 帧；还挑了第 34、35 帧——那是回程中从<strong>背面</strong>看同一片区域的帧。FOV 重叠只算"看的是不是同一块地方"，不管从哪一面看，所以 WorldMem 要把位姿也喂给模型，让注意力自己判断怎么用。</p>
+<p><img alt="去—回轨迹上的检索" src="../figures/10-memory-retrieve.png" />
+<em>图 10-1 · 橙点：WorldMem 挑的帧；蓝点：滑动窗口的帧；绿色扇形：现在的视野</em></p>
+<p><strong>同类</strong>：Context-as-Memory（L48–L53）也按 FOV 重叠挑历史帧，但不加额外模块，直接把挑出的帧和要生成的帧<strong>沿帧维拼接</strong>送进模型；VMem 用 3D 面元（surfel）给视图建索引，用<strong>少 4 倍</strong>的上下文视图达到相当效果、快 <strong>12 倍</strong>（L74–L75）；World Labs 的 RTFM 也是"每帧带位姿、检索附近带位姿的帧"（调研报告，仅摘要）。</p>
+<p><strong>场景代码</strong>（检索的核心：按位姿算 FOV 重叠、贪心去重；NumPy，可直接放进推理循环）：</p>
+<pre><code class="language-python">import numpy as np
+
+def retrieve(bank_poses, bank_times, cur_pose, t_now, fov_overlap, k=4, w_o=1.0, w_t=0.002, tr=0.9):
+    alpha = np.array([fov_overlap(cur_pose, p) * w_o - abs(t_now - t) * w_t
+                      for p, t in zip(bank_poses, bank_times)])
+    cand, chosen = list(np.argsort(-alpha)), []
+    while cand and len(chosen) &lt; k:
+        best = cand.pop(0)                                         # 置信度最高的
+        chosen.append(best)
+        cand = [j for j in cand if fov_overlap(bank_poses[best], bank_poses[j]) &lt;= tr]   # 去掉和它太像的
+    return chosen                                                  # 这几帧的潜变量 + 位姿嵌入送进记忆注意力
+</code></pre>
+<p><strong>一句话</strong>：检索式记忆把所有历史帧带着位姿和时间存起来，按"视野重叠高、时间近"挑几帧送进注意力；前提是<strong>知道相机位姿</strong>。</p>
+<h3 id="3d-2026-12-01">第三步：另外几条路：压缩 / 稀疏、3D 缓存、几何正则（2026-12-01）</h3>
+<p>调研报告的五条路线：</p>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>代表</th>
+<th>机制</th>
+<th>前提 / 局限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长上下文 / 压缩 / 稀疏</td>
+<td>Long-Context SSM、MoC</td>
+<td>SSM 分块扫描承载长程记忆，配局部稠密注意力（L31–L56）；MoC 让每个 query 只看 top-k 个相关块</td>
+<td>压缩有损，空间细节让步</td>
+</tr>
+<tr>
+<td>检索式记忆库</td>
+<td>WorldMem、Context-as-Memory、VMem、RTFM</td>
+<td>按位姿 / FOV / 面元挑历史帧</td>
+<td><strong>要已知位姿</strong>；动态场景和遮挡会让检索失效</td>
+</tr>
+<tr>
+<td>显式 3D 缓存</td>
+<td>Voyager</td>
+<td>生成对齐的 RGB + 深度 → 点云"世界缓存"，投影到新视角当条件，新生成的帧回写缓存（L73–L79）</td>
+<td>静态场景回访最稳，动态 / 非刚体难</td>
+</tr>
+<tr>
+<td>训练期几何正则</td>
+<td>Geometry Forcing</td>
+<td>把扩散中间特征对齐到 VGGT 几何特征（方向用余弦、尺度另算，L29）</td>
+<td>可和任何路线叠加</td>
+</tr>
+<tr>
+<td>闭源隐式长上下文</td>
+<td>Genie 3 / 4</td>
+<td>约 1 分钟视觉记忆；机制未公开</td>
+<td>官方承认长会话后物体恒存性会漂</td>
+</tr>
+</tbody>
+</table>
+<p><strong>MoC 的账</strong>（L72–L75）：在约 18 万 token 的分钟级场景上，剪掉 <strong>85% 以上</strong>的 token 对，注意力 FLOPs 最多省 <strong>7 倍</strong>，端到端实测快 <strong>2.2 倍</strong>。省 7 倍只换来 2.2 倍，是因为注意力之外的部分（MLP、VAE）没有省。</p>
+<p><img alt="记忆的五条路线" src="../figures/10-memory-routes.png" />
+<em>图 10-2 · 每条路线的做法和前提；检索和 3D 缓存都需要已知相机位姿</em></p>
+<p><strong>补基础</strong>：SSM / Mamba 的分块扫描，见<a href="https://wikieden.github.io/beyond-transformer/lessons/40-mamba.html">《超越 Transformer》第 40 章 Mamba</a>；稀疏注意力见<a href="https://wikieden.github.io/beyond-transformer/lessons/34-sparse-sink.html">第 34 章</a>；导航里的空间记忆见<a href="https://wikieden.github.io/embodied-navigation-vln/lessons/10-spatial-memory.html">《具身导航 · VLN》第 10 章</a>。</p>
+<p><strong>一句话</strong>：记忆有五条路：压缩 / 稀疏省算力但有损，检索和 3D 缓存靠位姿、静态场景最稳，几何正则可以叠加，闭源系统的机制还不公开。</p>
+<h3 id="2026-12-01">第四步：记忆和实时的矛盾，以及基准怎么说（2026-12-01）</h3>
+<p><strong>矛盾</strong>：检索回来的帧会撑大上下文、拖慢速度。调研报告：没有发现一个开源系统同时做到"实时 + 被独立基准验证的可回访记忆"。最有希望的结合点是 VMem 的少视图检索（4 帧就够）和 MoC 的稀疏路由。</p>
+<p><strong>开源大模型开始做</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>系统</th>
+<th>记忆做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matrix-Game 3.0</td>
+<td>相机感知的记忆检索 + 误差缓冲，5B 720p 40 FPS、分钟级一致（第 9 章）</td>
+</tr>
+<tr>
+<td>HY-WorldPlay</td>
+<td>按几何重要性重组历史帧（Reconstituted Context Memory），蒸馏时让老师和学生看同一份记忆（Context Forcing）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>基准比方法论文悲观得多</strong>（调研报告；第 11 章细讲）：</p>
+<ul>
+<li>MIND（2026-02）：第一个开放域闭环回访基准，现有模型难以保持长期记忆一致；</li>
+<li>WorldMemBench（2026-10）：9 个模型，"离开 + 多次回访"轨迹，<strong>多次回访会在第一次返回之后继续退化</strong>；静态保持得好不代表动态状态可靠。</li>
+</ul>
+<p>方法论文多在自选的、偏静态的数据上验证，这是它们和基准结论有落差的主要原因。</p>
+<p><strong>一句话</strong>：记忆和实时互相拖累，2026 年开源系统开始把检索做进实时模型，但独立基准显示多次回访仍会继续退化。</p>
+<h3 id="vs">动画演示：去—回轨迹：滑动窗口记得的 vs 检索找回的</h3>
+<p><img alt="去—回轨迹上的记忆" src="../animations/10-memory.gif" /></p>
+<p>可交互版：<a href="../animations/10-memory.html">animations/10-memory.html</a>（滑块：当前帧；开关：显示检索结果）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>绿色扇形是当前视野，蓝点是滑动窗口里的 4 帧（第一步）；</li>
+<li>往回走时，蓝点全是朝西的帧，起点那片区域早出了窗口；</li>
+<li>第 46 帧打开"检索"：橙点找回了第 0 帧附近，也挑到了从背面看同一片区域的回程帧（第二步）。动画里的撒点和代码不同，挑中的帧号会略有差别。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：一个模型在"一直往前走"的长视频上 10 分钟不崩，能说明它的记忆好吗？为什么？</p>
+<p><strong>题 2</strong>（第二步）：WorldMem 的置信度 <span class="arithmatex">\(\alpha = o \cdot w_o - d \cdot w_t\)</span>。如果把 <span class="arithmatex">\(w_t\)</span> 调得很大，检索结果会退化成什么？如果 <span class="arithmatex">\(w_t = 0\)</span> 呢？</p>
+<p><strong>题 3</strong>（第三步）：一个场景里有一扇门，玩家开了门、走开、再回来。Voyager 的点云缓存能记住"门开着"吗？检索式记忆呢？</p>
+<p><strong>题 4</strong>（第四步）：检索回来 4 帧记忆，每帧 1560 个 token。对一个每帧也是 1560 token、窗口 6 帧的实时模型，注意力的 key 数量增加了多少？</p>
+<p><strong>作答</strong>：（待作答）</p>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>漂移是画坏，遗忘是记不住；窗口加 sink 只防崩；</p>
+<p>记忆库存位姿和时间，视野重叠减时差，挑一张删一批像的；</p>
+<p>压缩稀疏省算力，3D 缓存最硬但怕动，几何对齐能叠加；</p>
+<p>记得多就跑得慢，基准一测：回访一次比一次差。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>G20、G21（见 <a href="../review.html">review.md</a>）；练习作答后按答错、卡住的地方再补。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ WorldMem（arXiv 2504.12369）</td>
+<td>§3（L217–L320）、算法 1</td>
+<td>记忆库 + 状态 + 检索</td>
+</tr>
+<tr>
+<td>VMem（arXiv 2506.18903）</td>
+<td>§1（L60–L80）</td>
+<td>面元索引、少 4 倍视图</td>
+</tr>
+<tr>
+<td>Context-as-Memory（arXiv 2506.03141）</td>
+<td>摘要（L40–L60）</td>
+<td>按 FOV 挑帧 + 帧维拼接</td>
+</tr>
+<tr>
+<td>Long-Context SSM（arXiv 2505.20171）</td>
+<td>摘要与 §1（L25–L60）</td>
+<td>SSM 分块扫描 + 局部注意力</td>
+</tr>
+<tr>
+<td>MoC（arXiv 2508.21058）</td>
+<td>摘要（L20–L80）</td>
+<td>top-k 稀疏路由</td>
+</tr>
+<tr>
+<td>Voyager（arXiv 2506.04225）</td>
+<td>§1（L70–L80）</td>
+<td>显式点云世界缓存</td>
+</tr>
+<tr>
+<td>Geometry Forcing（arXiv 2507.07982）</td>
+<td>摘要（L20–L35）</td>
+<td>中间特征对齐 VGGT</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>蒙特卡洛估计重叠率</strong>：在场景里均匀撒 <span class="arithmatex">\(n\)</span> 个点，重叠率 <span class="arithmatex">\(\approx\)</span>（两台相机都看得见的点数）/（当前相机看得见的点数），误差约 <span class="arithmatex">\(\propto 1/\sqrt n\)</span>。</li>
+<li><strong>贪心 + 去重 ≈ 最大边际相关（MMR）</strong>：每次选"相关度最高、且和已选的不太像"的，兼顾相关和多样。</li>
+<li><strong>稀疏注意力的加速上限</strong>：只省注意力部分；若注意力占总时间比例为 <span class="arithmatex">\(f\)</span>、注意力加速 <span class="arithmatex">\(s\)</span> 倍，整体加速 <span class="arithmatex">\(1/((1-f) + f/s)\)</span>（阿姆达尔定律）。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\alpha_i = o_i w_o - \lvert t_i - t_c\rvert w_t\)</span></td>
+<td>WorldMem 检索的置信度</td>
+</tr>
+<tr>
+<td>删去 <span class="arithmatex">\(\{j : \text{sim}(i^*, j) &gt; tr\}\)</span></td>
+<td>选一帧后去掉和它太像的候选</td>
+</tr>
+<tr>
+<td>整体加速 <span class="arithmatex">\(= 1/((1-f) + f/s)\)</span></td>
+<td>只加速注意力时的上限</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>用 Python（NumPy）把讲义里讲过的数算一遍，不算练习题。代码在仓库本地 <code>generative-world-models/solutions/chapter-code/ch10_memory.py</code>，配套测试 <code>tests/test_ch09_12.py</code>，notebook 在 <code>notebooks/ch10_memory.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd generative-world-models/solutions/chapter-code  
+uv run python ch10_memory.py  
+uv run pytest tests/test_ch09_12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>去—回轨迹</td>
+<td><code>go_and_return</code></td>
+<td>46 帧</td>
+</tr>
+<tr>
+<td>第一步</td>
+<td>滑动窗口</td>
+<td><code>sliding_window</code></td>
+<td>[42, 43, 44, 45]，重叠 0 / 0 / 0 / 0.53</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>FOV 重叠、置信度、贪心去重</td>
+<td><code>fov_overlap</code>、<code>worldmem_retrieve</code></td>
+<td>[0, 34, 35, 1]，重叠 1.00 / 0.85 / 0.82 / 0.75</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">alpha = {i: fov_overlap(cur, poses[i]) * w_o - abs(t_now - i) * w_t for i in cand}
+while cand and len(chosen) &lt; k:
+    best = max(cand, key=alpha.get)                     # 置信度最高的一帧
+    chosen.append(best)
+    cand = [j for j in cand if j != best and fov_overlap(poses[best], poses[j]) &lt;= tr]
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>时间权重 <span class="arithmatex">\(w_t = 0.002\)</span>：46 帧前的第 0 帧只被扣 0.09，所以能被挑中；把它调到 0.01，第 0 帧要扣 0.46，排名就掉到回程的第 34、35 帧后面（挑出 [34, 35, 0, 36]）——两个权重怎么配，原文是超参数；</li>
+<li>FOV 用"90° 视角、3 米可视距离"的扇形近似，只看俯视 2D；真 WorldMem 在 3D 里撒点、用真实相机内参；</li>
+<li>第 34、35 帧被挑中是因为扇形只管"看的是哪块地"，不管"从哪一面看"；这也是 FOV 检索在遮挡和背面视角下会失效的原因。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>worldmem_retrieve</code> 的 <code>tr</code> 改成 0.5（去重更狠），挑出的 4 帧怎么变？</li>
+<li>把 <code>visible</code> 的 <code>rng_max</code> 改回 6 米，再跑一次检索，看看回程帧会不会挤掉第 0 帧。</li>
+</ul><nav class="pager"><a href="09-full-stack.html">← 第 9 章 · 全流程开源框架：minWM 与 Matrix-Game</a><a href="11-evaluation.html">第 11 章 · 评测：指标会被作弊，物理和画质是两回事 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

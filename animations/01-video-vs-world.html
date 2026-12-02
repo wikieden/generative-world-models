@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>录像 vs 游戏</title><link rel="stylesheet" href="anim.css">
+<style>svg text.big{font-size:15px}svg text.cap{font-size:15px;font-weight:500}svg text.key{font-size:20px;font-weight:600}</style></head>
+<body><main>
+<h1>第 1 章 · 录像 vs 游戏：交互式世界模型在学什么</h1>
+<p class="sub">配套讲义：<a href="../lessons/01-video-vs-world.html">第 1 章 · 录像 vs 游戏：交互式世界模型在学什么</a>。每个小方格是一帧画面，里面的圆点是"玩家"。上面一行是普通视频生成，下面一行是交互式世界模型。形式化写法取自 GameNGen（arXiv 2408.14837）§2。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 470"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label>自己按键（决定下一帧的动作 a<sub>n</sub>）：</label><button data-k="L">←</button><button data-k="U">↑</button><button data-k="D">↓</button><button data-k="R">→</button></div>
+<p class="note">看点：① 上面一行一次就画完整段，路线在开始前就定死了，你中途按键它不知道；② 下面一行一帧一帧出，每出一帧都先读"刚按下的键 a<sub>n</sub>"，再看最近几帧（蓝框）；③ 每帧只有约 41.7 ms（24 fps）。按下面的方向键试试：只有下面一行会听你的。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+const N=8, K=3, FW=64, GAP=14, X0=24, STEP=12;
+const SCRIPT=['R','R','U','U','L','D','D'];
+const DIR={L:[-1,0],R:[1,0],U:[0,-1],D:[0,1]}, ARROW={L:'←',R:'→',U:'↑',D:'↓'};
+let k=0, acts=[], pos=[], user=null;
+function fx(i){return X0+i*(FW+GAP)}
+function frame(i,y,p,opts={}){
+  const x=fx(i);
+  el('rect',{x,y,width:FW,height:FW,rx:6,fill:'var(--card)',stroke:opts.hi?'var(--accent)':'var(--line)','stroke-width':opts.hi?2.5:1},sv);
+  if(p)el('circle',{cx:x+8+p[0]*STEP,cy:y+8+p[1]*STEP,r:6,fill:opts.col||'var(--warm)'},sv);
+  txt(opts.label||`o${i}`,{x:x+FW/2,y:y+FW+16,'text-anchor':'middle',class:'m'},sv);
+}
+function rebuild(){
+  pos=[[0,2]];
+  for(let i=0;i<acts.length;i++){const d=DIR[acts[i]],q=pos[i];pos.push([clamp(q[0]+d[0],0,4),clamp(q[1]+d[1],0,4)])}
+}
+function draw(){
+  clear(sv);
+  // 上：普通视频生成
+  const shown=k>=1;
+  txt('普通视频生成：p(o₀…o₇ | 文本)',{x:X0,y:28,class:'big'},sv);
+  txt(shown?'一次画完整段：路线开始前就定死了，中途按键无处可放':'还没开始',{x:X0,y:48,class:'m'},sv);
+  for(let i=0;i<N;i++)frame(i,62,shown?[Math.min(i,4),2]:null,{col:'var(--purple)'});
+  el('line',{x1:X0,y1:170,x2:656,y2:170,stroke:'var(--line)','stroke-dasharray':'4 4'},sv);
+  // 下：交互式世界模型
+  const n=k-1; // 当前刚生成的帧号（-1 表示还没开始）
+  txt('交互式世界模型：q(oₙ | o<ₙ, a≤ₙ)',{x:X0,y:200,class:'big'},sv);
+  let cap='还没开始';
+  if(n===0)cap='第 0 帧是给定的起始画面 o₀';
+  else if(n>0)cap=`生成第 ${n} 帧：先读刚按的键 a${n} = ${ARROW[acts[n-1]]}，再看最近 ${Math.min(K,n)} 帧（蓝框）`;
+  if(n>=N-1)cap='8 帧画完：每一帧都跟着你按的键走';
+  txt(cap,{x:X0,y:220,class:'m'},sv);
+  const fy=270;
+  for(let i=0;i<N;i++){
+    // 动作键画在帧上方
+    if(i>=1&&i<=n)txt(ARROW[acts[i-1]],{x:fx(i)+FW/2,y:fy-12,'text-anchor':'middle',class:'key',fill:'var(--teal)'},sv);
+    const hist=n>=1&&i<n&&i>=n-K;
+    frame(i,fy,i<=n?pos[i]:null,{hi:i===n&&n>=1});
+    if(hist)el('rect',{x:fx(i)-4,y:fy-4,width:FW+8,height:FW+8,rx:8,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'5 3'},sv);
+  }
+  if(n>=1&&n<N){
+    // 模型框：历史 + 动作 → 下一帧
+    const mx=fx(n)+FW/2, my=392;
+    el('rect',{x:mx-56,y:my,width:112,height:34,rx:8,fill:'var(--accent-bg)',stroke:'var(--accent)'},sv);
+    txt('模型 q',{x:mx,y:my+22,'text-anchor':'middle',class:'big'},sv);
+    el('line',{x1:mx,y1:my,x2:mx,y2:fy+FW+20,stroke:'var(--accent)','stroke-width':2},sv);
+    el('path',{d:`M${mx-5},${fy+FW+28} L${mx},${fy+FW+20} L${mx+5},${fy+FW+28}`,fill:'none',stroke:'var(--accent)','stroke-width':2},sv);
+  }
+  // 时间预算条
+  const bx=X0,by=448,bw=300;
+  txt('每帧预算 1000 / 24 ≈ 41.7 ms',{x:bx,y:by-8,class:'m'},sv);
+  el('rect',{x:bx,y:by,width:bw,height:10,rx:5,fill:'none',stroke:'var(--line)'},sv);
+  if(n>=1)el('rect',{x:bx,y:by,width:bw*0.8,height:10,rx:5,fill:'var(--teal)'},sv);
+  txt(user?`下一帧动作：${ARROW[user]}（你按的）`:'',{x:656,y:by+8,'text-anchor':'end',class:'m'},sv);
+}
+function reset(sd){seed(sd);k=0;acts=[];user=null;rebuild();draw()}
+function next(){
+  if(k>=N)return false;
+  if(k>=1){acts.push(user||SCRIPT[acts.length]);user=null;rebuild()}
+  k++;draw();return true;
+}
+document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{user=b.dataset.k;if(k>=N){ANIM.stop();k=1;acts=[];rebuild()}if(k===0)k=1;draw()});
+setupPlayer({captureSeed:3,reset,next},1100);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

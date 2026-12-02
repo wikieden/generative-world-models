@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长时记忆</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 10 章 · 去—回轨迹：滑动窗口记得的 vs 检索找回的</h1>
+<p class="sub">配套讲义：<a href="../lessons/10-memory.html">第 10 章 · 长时记忆：转回来还是不是原来那面墙</a>。俯视图：小相机朝东走 20 帧、掉头走回来、在起点转回朝东。蓝框 = 滑动窗口（最近 4 帧）；橙点 = WorldMem 式检索挑的 4 帧（视野重叠高、时间近的优先）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="t">当前帧</label><input type="range" id="t" min="4" max="46" step="1" value="4"><span id="tv">4</span><label><input type="checkbox" id="rt"> 显示检索结果</label></div>
+<p class="note">看点：① 往回走时，滑动窗口里全是“朝西”的帧，起点那面墙早就不在窗口里了；② 回到起点、转回朝东（t = 46）：窗口里的帧和现在的视野几乎不重叠；③ 检索按视野重叠挑帧，能找回第 0、1 帧——也会挑到“从背面看同一片区域”的回程帧。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['t','rt'],F=[[4,0],[10,0],[20,0],[24,0],[34,0],[44,0],[46,0],[46,1]];
+const PO=[];for(let i=0;i<20;i++)PO.push([0.5*i,0,0]);for(let k=1;k<5;k++)PO.push([9.5,0,Math.PI*k/4]);for(let i=1;i<20;i++)PO.push([9.5-0.5*i,0,Math.PI]);for(let k=1;k<4;k++)PO.push([0,0,Math.PI*(1-k/4)]);PO.push([0,0,0]);
+function vis(px,py,p){const d=[px-p[0],py-p[1]];let a=Math.atan2(d[1],d[0])-p[2];a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;a-=Math.PI;return Math.abs(a)<=Math.PI/4&&Math.hypot(...d)<=3}
+const PTS=memo('pts',()=>{seed(2);const r=[];for(let i=0;i<1500;i++)r.push([-4+18*rnd(),-4+8*rnd()]);return r});
+function ov(p,q){let a=0,b=0;PTS.forEach(x=>{if(vis(x[0],x[1],p)){a++;if(vis(x[0],x[1],q))b++}});return a?b/a:0}
+function retrieve(t){const cur=PO[t];let cand=[...Array(t).keys()];const al={};cand.forEach(i=>al[i]=ov(cur,PO[i])-0.002*(t-i));const ch=[];while(cand.length&&ch.length<4){let b=cand.reduce((x,y)=>al[y]>al[x]?y:x);ch.push(b);cand=cand.filter(j=>j!=b&&ov(PO[b],PO[j])<=0.9)}return ch}
+function render(t,rt){t=+t;rt=+rt;const m=(x,y)=>[60+x*55,190-y*55],cur=PO[t];
+ L(m(-0.5,0)[0],190,m(10,0)[0],190,'var(--line)',16);
+ const c=m(cur[0],cur[1]),pts=[[c[0],c[1]]];for(let a=-0.785;a<=0.786;a+=0.157)pts.push([c[0]+165*Math.cos(cur[2]+a),c[1]-165*Math.sin(cur[2]+a)]);el('polygon',{points:pts.map(p=>p.join(',')).join(' '),fill:'var(--teal)',opacity:.12},sv);
+ const win=[t-4,t-3,t-2,t-1],got=rt?memo('r'+t,()=>retrieve(t)):[];
+ for(let i=0;i<=t;i++){const p=PO[i],q=m(p[0],p[1]);const dy=i<20?-11:(i>23&&i<43?11:0);const col=i==t?'var(--teal)':(got.includes(i)?'var(--warm)':(win.includes(i)?'var(--accent)':'var(--muted)'));C(q[0],q[1]+dy,i==t||got.includes(i)||win.includes(i)?6:3,col,1);if(i==t||got.includes(i)||win.includes(i))L(q[0],q[1]+dy,q[0]+18*Math.cos(p[2]),q[1]+dy-18*Math.sin(p[2]),col,2)}
+ const ow=win.map(i=>ov(cur,PO[i]).toFixed(2));T(`滑动窗口 ${JSON.stringify(win)}，与当前视野重叠 ${ow.join(' / ')}`,30,300,'start','m');
+ if(rt)T(`检索挑的 ${JSON.stringify(got)}，重叠 ${got.map(i=>ov(cur,PO[i]).toFixed(2)).join(' / ')}`,30,325,'start','m');
+ cap(`第 ${t} 帧：${t<20?'去程，朝东':(t<24?'掉头':(t<43?'回程，朝西':'回到起点，转回朝东'))}`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">LAM 的信息瓶颈：码本只有 8 格，只装得下“变了什么”</text>
+<text x="16.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">玩具：小人在 16 格走廊里左 / 不动 / 右 / 跳，2000 段视频、不给动作标签。k-means 学 8 个码字，真正用上的只有 4 个。</text>
+<text x="150.0" y="112.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">真动作 左（−1）</text>
+<rect x="180.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="250.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="320.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.95"/>
+<text x="350.0" y="113.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">525</text>
+<rect x="390.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="460.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="530.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="600.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="670.0" y="90.0" width="60.0" height="36.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<text x="150.0" y="167.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">真动作 不动（0）</text>
+<rect x="180.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="250.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="320.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="390.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.95"/>
+<text x="420.0" y="168.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">489</text>
+<rect x="460.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="530.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="600.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="670.0" y="145.0" width="60.0" height="36.0" rx="4" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<text x="150.0" y="222.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">真动作 右（+1）</text>
+<rect x="180.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="250.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="320.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="390.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="460.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.95"/>
+<text x="490.0" y="223.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">471</text>
+<rect x="530.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="600.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="670.0" y="200.0" width="60.0" height="36.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<text x="150.0" y="277.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="end" font-weight="normal">真动作 跳（+2）</text>
+<rect x="180.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="250.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="320.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="390.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="460.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="530.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.95"/>
+<text x="560.0" y="278.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="normal">515</text>
+<rect x="600.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<rect x="670.0" y="255.0" width="60.0" height="36.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.1"/>
+<text x="210.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">码字 0（空）</text>
+<text x="280.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">码字 1（空）</text>
+<text x="350.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="normal">码字 2</text>
+<text x="420.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="normal">码字 3</text>
+<text x="490.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="normal">码字 4</text>
+<text x="560.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="normal">码字 5</text>
+<text x="630.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">码字 6（空）</text>
+<text x="700.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">码字 7（空）</text>
+<text x="800.0" y="112.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">每行几乎只亮</text>
+<text x="800.0" y="132.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">一格：动作被</text>
+<text x="800.0" y="152.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280" text-anchor="start" font-weight="normal">自动发现了</text>
+</svg>

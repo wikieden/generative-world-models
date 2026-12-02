@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 11 章 · 评测：指标会被作弊，物理和画质是两回事 · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html" class="cur"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="11">第 11 章 · 评测：指标会被作弊，物理和画质是两回事</h1><div class="run"><a class="btn" href="../animations/11-evaluation.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/generative-world-models/blob/main/code/notebooks/ch11_evaluation.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch11_evaluation.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/generative-world-models
+cd generative-world-models/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch11_evaluation.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：一个世界模型好不好，用什么量？为什么"崩了之后冻住不动"的模型反而能拿高分？画面最逼真的模型，物理就最对吗？<br />
+讲解日期：2026-12-01 · 上一章：<a href="../lessons/10-memory.html">第 10 章 长时记忆</a> · 下一章：<a href="../lessons/12-frontier.html">第 12 章 前沿与路线之争</a><br />
+对应原文：WorldScore <code>materials/text/papers/2504.00983-worldscore.txt</code> 摘要（L26–L31）、三个方面（L84–L104）、指标（L256–L345）；Physics-IQ <code>2501.09038-physics-iq.txt</code> 摘要（L20–L32）、数据集（L87–L108、L144–L146）、四个指标（L192、L256–L270）、得分（L292–L294、L389、L404–L406）；物理规律 <code>2411.02385-physical-law-perspective.txt</code> 摘要（L25–L58）；MIND <code>2602.08025-mind-benchmark.txt</code>（L24–L44）；WorldMemBench <code>2610.19063-worldmembench.txt</code> 摘要（L80–L93）、维度（L133–L146、L340–L353）、结论（L214–L220）；调研报告"评测失真，物理与像素脱钩"一节<br />
+本章缩写：PSNR = Peak Signal-to-Noise Ratio（峰值 / 信噪比）；LPIPS = Learned Perceptual Image Patch Similarity（学习到的 / 感知 / 图像块 / 相似度）；FVD = Fréchet Video Distance（弗雷歇 / 视频 / 距离）；IoU = Intersection over Union（交集 / 比 / 并集）；MSE = Mean Squared Error（均方 / 误差）；MLLM = Multimodal Large Language Model（多模态 / 大语言模型）；2AFC = Two-Alternative Forced Choice（二选一 / 强制选择）；ID / OOD = In-Distribution / Out-Of-Distribution（分布内 / 分布外）；SfM = Structure from Motion（从运动恢复结构）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>评测的三层：像素、专项基准、agent</td>
+</tr>
+<tr>
+<td>2</td>
+<td>指标陷阱：冻结画面的模型回访一致性第一</td>
+</tr>
+<tr>
+<td>3</td>
+<td>物理和画质脱钩：Physics-IQ、"按案例泛化"</td>
+</tr>
+<tr>
+<td>4</td>
+<td>记忆基准：MIND、WorldMemBench 怎么防作弊</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-01">第一步：评测的三层（2026-12-01）</h3>
+<p><strong>类比：驾校考试。</strong> 第一层看车洗得干不干净（画质）；第二层看能不能按指令倒车入库（可控、物理、记忆）；第三层看能不能真的开去上班（agent 在里面能不能完成任务）。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>量什么</th>
+<th>例子</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>像素 / 分布指标</td>
+<td>和真值像不像、分布像不像</td>
+<td>PSNR、LPIPS、FVD</td>
+<td>健康检查；会被骗（第二步）</td>
+</tr>
+<tr>
+<td>世界模型专项基准</td>
+<td>可控性、物理、记忆</td>
+<td>WorldScore、Physics-IQ、MIND、WorldMemBench</td>
+<td>各测一面，结论常互相矛盾</td>
+</tr>
+<tr>
+<td>以 agent 为中心</td>
+<td>在模型里训练的 agent 能不能完成任务</td>
+<td>Dreamer 4 在想象中学会挖钻石（第 12 章）</td>
+<td>最硬，最贵</td>
+</tr>
+</tbody>
+</table>
+<p><strong>WorldScore</strong>（L26–L31、L84–L104）：3000 个测试样例，横跨静态 / 动态、室内 / 室外、写实 / 风格化，把"世界生成"拆成<strong>可控性</strong>（相机控制、物体控制、内容对齐）、<strong>质量</strong>（3D 一致性、光度一致性、风格一致性、主观质量）、<strong>动态</strong>（运动准确度、运动幅度、运动平滑度）三个方面。</p>
+<p><strong>可控性的两种量法</strong>（调研报告）：用 SfM 从生成视频反推相机轨迹、和指令比；或用逆动力学模型反推动作、算准确率。Genie 用 ΔPSNR（第 3 章）。</p>
+<p><img alt="评测的三层" src="../figures/11-evaluation-layers.png" />
+<em>图 11-1 · 越往下越接近"这个世界有没有用"，也越难做</em></p>
+<p><strong>一句话</strong>：评测分三层：像素指标做健康检查，专项基准测可控 / 物理 / 记忆，agent 评测看能不能用；三层结论常常打架。</p>
+<h3 id="2026-12-01_1">第二步：指标陷阱：冻结画面的模型回访一致性第一（2026-12-01）</h3>
+<p><strong>类比：考试交白卷拿满分。</strong> 如果"一致性"的算法是"前后两次答案一样就得分"，那每次都交白卷的人一致性满分。</p>
+<p><strong>真实案例</strong>（调研报告，二手来源）：Oasis 画质崩坏后冻结成静态帧，它的场景一致性分数反而高于 Matrix-Game 2.0。另一项受控研究也发现 PSNR / FVD 不能衡量回访一致性。</p>
+<p><strong>玩具复现</strong>（代码见章末）：相机在一条"全景"上先右移 20 帧、再左移回来（共 40 帧）。三个"模型"：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>回访 PSNR（回到起点那帧 vs 第一帧）</th>
+<th>运动量（应 ≈ 0.10）</th>
+<th>相机跟随误差（越低越好）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>真值</td>
+<td>99（完全相同）</td>
+<td>0.101</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>good：跟着相机走，每帧带一点噪声</td>
+<td>33.6</td>
+<td>0.102</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>frozen：崩了之后一直重复第一帧</td>
+<td><strong>99（完全相同）</strong></td>
+<td><strong>0.000</strong></td>
+<td><strong>3.00</strong></td>
+</tr>
+</tbody>
+</table>
+<p>只看回访 PSNR，frozen 和真值并列第一、比认真画的 good 还高；加上<strong>运动量</strong>和<strong>相机跟随误差</strong>两个指标，它立刻露馅。所以回访评测必须同时报告运动量、画质和相机跟随精度（WorldMemBench 就是这么设计的，第四步）。</p>
+<p><img alt="冻结模型的指标陷阱" src="../figures/11-evaluation-trap.png" />
+<em>图 11-2 · 三个指标一起看才不会被骗（玩具）</em></p>
+<p><strong>一句话</strong>：单一的一致性指标会被"不动"骗过；回访评测要和运动量、相机跟随误差一起报。</p>
+<h3 id="2026-12-01_2">第三步：物理和画质脱钩（2026-12-01）</h3>
+<p><strong>Physics-IQ</strong>（L87–L108、L144–L146）：66 种物理场景（力学、流体、光学、热学、磁学），每种 3 个视角 × 2 次拍摄，共 396 段 8 秒真实视频。给模型前 3 秒，让它预测后 5 秒，用四个指标和真值比：<strong>物体动没动、在哪动（Spatial IoU）、什么时候在哪动（Spatiotemporal IoU）、动了多少（Weighted spatial IoU）、像素误差（MSE）</strong>（L192、L256–L270）。</p>
+<p>分数归一化到"两段只差物理随机性的真实视频 = 100%"（L292–L294）。结果（L389、L404–L406）：<strong>最好的模型（VideoPoet multiframe）只有 29.5%</strong>。另用 MLLM 做二选一（2AFC）测"能不能分出真假"，看的是画面逼真度——两个分数没有对应关系。原文结论（L26–L32）：物理理解"severely limited, and unrelated to visual realism"。调研报告记录视觉最逼真的 Sora 物理分约 10%（图中最低一档，待对 PDF 图核对）。</p>
+<p><strong>"按案例泛化"</strong>（Kang et al.，ICML 2025，L25–L58）：在经典力学的 2D 模拟器里训练视频扩散模型，三种测试：</p>
+<table>
+<thead>
+<tr>
+<th>测试</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分布内（ID）</td>
+<td>缩放后近乎完美</td>
+</tr>
+<tr>
+<td>组合泛化（已见过的属性的新组合）</td>
+<td>随规模变好</td>
+</tr>
+<tr>
+<td>分布外（OOD，如没见过的速度）</td>
+<td><strong>失败</strong></td>
+</tr>
+</tbody>
+</table>
+<p>模型没有抽象出物理规律，而是"模仿最接近的训练样例"；找"最接近"时看的属性优先级是 <strong>颜色 &gt; 大小 &gt; 速度 &gt; 形状</strong>（L52–L55）。也就是说，换个颜色，模型就可能套用另一种运动方式。原文：光靠缩放不够。</p>
+<p><strong>一句话</strong>：画得像和动得对是两回事：Physics-IQ 最好的模型只拿 29.5%，视频模型更像是"按最相近的案例套"，而不是学会了物理规律。</p>
+<h3 id="mindworldmembench2026-12-01">第四步：记忆基准：MIND、WorldMemBench（2026-12-01）</h3>
+<p><strong>MIND</strong>（2026-02，L24–L44）：第一个<strong>开放域、闭环回访</strong>基准，250 段 1080p 视频；同时测两件事——<strong>记忆一致性</strong>（回到看过的地方是否一样）和<strong>跨动作空间的动作控制</strong>（同一场景、不同的动作定义）。结论：现有模型两样都难。</p>
+<p><strong>WorldMemBench</strong>（2026-10，L80–L93、L133–L146、L340–L353）：260 个测试用例、23 类：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>测什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>静态记忆</td>
+<td>人物身份与外观、物体外观与几何、环境内容与几何——对<strong>固定的初始参考</strong>比</td>
+</tr>
+<tr>
+<td>动态记忆</td>
+<td>事件进展、状态保持——对<strong>预期的状态变化</strong>比（离开时水在烧，回来应该开了）</td>
+</tr>
+<tr>
+<td>通用视频质量</td>
+<td>成像、美学</td>
+</tr>
+<tr>
+<td>相机跟随</td>
+<td>是否按指定的相机运动走——<strong>防冻结作弊</strong></td>
+</tr>
+</tbody>
+</table>
+<p>协议是"受控的离开 + 多次回访"。9 个模型的结论（L214–L220）：</p>
+<ol>
+<li>没有一个模型四个维度都领先；</li>
+<li><strong>多次回访会在第一次返回之后继续退化</strong>；</li>
+<li>静态记得住，不代表动态状态演化可靠。</li>
+</ol>
+<p>方法论文多在自选的、偏静态的数据上验证，所以自报的"分钟级一致"和基准结论有落差（第 10 章）。</p>
+<p><strong>场景代码</strong>（回访评测的最小写法：同时报画质、运动量、相机跟随；<code>est_shift</code> 可以换成 SfM 反推相机）：</p>
+<pre><code class="language-python">import numpy as np
+
+def revisit_report(frames, cmd_shifts, est_shift, psnr):
+    return {
+        &quot;revisit_psnr&quot;: psnr(frames[-1], frames[0]),                          # 回到起点 vs 初始参考
+        &quot;motion&quot;: float(np.mean(np.abs(np.diff(frames, axis=0)))),            # 冻结的模型这里是 0
+        &quot;cam_err&quot;: float(np.mean([abs(est_shift(a, b) - s)                     # 冻结的模型这里很大
+                                  for a, b, s in zip(frames[:-1], frames[1:], cmd_shifts)])),
+    }
+</code></pre>
+<p><strong>一句话</strong>：记忆基准用"离开 + 多次回访"测静态和动态两种记忆，并强制报告相机跟随防止冻结作弊；结论是回访越多越差、动态状态更难。</p>
+<h3 id="_2">动画演示：冻结画面的模型，回访一致性反而最好</h3>
+<p><img alt="冻结模型的陷阱" src="../animations/11-evaluation.gif" /></p>
+<p>可交互版：<a href="../animations/11-evaluation.html">animations/11-evaluation.html</a>（滑块：第几帧）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>三行是真值、good、frozen 在同一时刻的画面（第二步）；</li>
+<li>播到第 40 帧（回到起点）：frozen 的回访 PSNR 和真值一样满分，good 只有 33.6；</li>
+<li>右边另外两列：frozen 运动量一直是 0、相机跟随误差一直是 3——一起看才不会被骗。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：WorldScore 的三个方面里，哪一个最容易被"冻结画面"拉高？哪一个会把它拉低？</p>
+<p><strong>题 2</strong>（第二步）：除了"冻结"，你还能想到什么作弊方式能骗过"回访 PSNR + 运动量"，却骗不过"相机跟随误差"？</p>
+<p><strong>题 3</strong>（第三步）：按"颜色 &gt; 大小 &gt; 速度 &gt; 形状"的优先级，训练集里红球都慢、蓝球都快。测试时给一个快速运动的红球，模型最可能怎么画？</p>
+<p><strong>题 4</strong>（第四步）：WorldMemBench 发现"多次回访比第一次回访更差"。结合第 10 章的检索式记忆，猜一个可能的原因。</p>
+<p><strong>作答</strong>：（待作答）</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>三层考试：车干净、会倒库、能上班；</p>
+<p>白卷一致性满分：冻住不动骗回访，加上运动量和相机跟随才露馅；</p>
+<p>画得像不等于动得对，最好三成；颜色大小速度形状，按案例套不懂规律；</p>
+<p>离开再回来，回一次差一次，静态记得住，动态更难。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>G22、G23（见 <a href="../review.html">review.md</a>）；练习作答后按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ WorldScore（arXiv 2504.00983）</td>
+<td>§3–§4（L137–L345）</td>
+<td>可控 / 质量 / 动态三方面的指标定义</td>
+</tr>
+<tr>
+<td>★ Physics-IQ（arXiv 2501.09038）</td>
+<td>数据集与指标（L87–L292）、结果（L389–L420）</td>
+<td>物理和画质脱钩</td>
+</tr>
+<tr>
+<td>物理规律（arXiv 2411.02385）</td>
+<td>摘要与图 1（L25–L90）</td>
+<td>按案例泛化、属性优先级</td>
+</tr>
+<tr>
+<td>MIND（arXiv 2602.08025）</td>
+<td>摘要（L27–L44）</td>
+<td>闭环回访 + 跨动作空间</td>
+</tr>
+<tr>
+<td>WorldMemBench（arXiv 2610.19063）</td>
+<td>摘要、§3 维度（L80–L353）</td>
+<td>多次回访、静态 / 动态记忆</td>
+</tr>
+<tr>
+<td>调研报告 00-survey-2026.md</td>
+<td>"评测失真"一节</td>
+<td>Oasis 冻结案例、WorldArena</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>PSNR 的上限</strong>：两帧完全相同时 MSE = 0，PSNR 为无穷大；代码里封成 99。所以"回访 PSNR"对一个从不变化的模型是最有利的。</li>
+<li><strong>IoU</strong>：两个区域交集面积 / 并集面积；Physics-IQ 用它比较"哪里在动"的二值掩码。</li>
+<li><strong>归一化到物理随机性</strong>：同一场景拍两次也不会完全一样；以"两段真实视频之间的差"作为 100% 的上限，模型分数才有意义。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>回访 PSNR <span class="arithmatex">\(= \text{PSNR}(o_{\text{返回}}, o_0)\)</span></td>
+<td>回到起点 vs 初始参考</td>
+</tr>
+<tr>
+<td>运动量 <span class="arithmatex">\(= \text{mean}\lvert o_{n+1} - o_n\rvert\)</span></td>
+<td>防冻结作弊</td>
+</tr>
+<tr>
+<td>相机跟随误差 <span class="arithmatex">\(= \text{mean}\lvert \widehat{\Delta}_n - \Delta_n \rvert\)</span></td>
+<td>反推的运动 vs 指令</td>
+</tr>
+<tr>
+<td>Physics-IQ = 模型得分 / 物理随机性基线 × 100%</td>
+<td>最好的模型 29.5%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>用 Python（NumPy）把讲义里讲过的数算一遍，不算练习题。代码在仓库本地 <code>generative-world-models/solutions/chapter-code/ch11_evaluation.py</code>，配套测试 <code>tests/test_ch09_12.py</code>，notebook 在 <code>notebooks/ch11_evaluation.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd generative-world-models/solutions/chapter-code  
+uv run python ch11_evaluation.py  
+uv run pytest tests/test_ch09_12.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步</td>
+<td>去—回轨迹、三个模型</td>
+<td><code>world_strip</code>、<code>go_and_return_shifts</code>、<code>run_model</code></td>
+<td>40 帧，truth / good / frozen</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>回访 PSNR</td>
+<td><code>revisit_psnr</code></td>
+<td>99.0 / 33.6 / 99.0</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>运动量</td>
+<td><code>motion</code></td>
+<td>0.101 / 0.102 / 0.000</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>相机跟随误差</td>
+<td><code>camera_follow_error</code></td>
+<td>0.00 / 0.00 / 3.00</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>Physics-IQ 最好分数</td>
+<td><code>PHYSICS_IQ_BEST</code></td>
+<td>29.5%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">for f0, f1, s in zip(frames[:-1], frames[1:], shifts):
+    cands = range(-max_shift, max_shift + 1)
+    est = min(cands, key=lambda k: np.mean((f0[max(k, 0):32 + min(k, 0)] - f1[max(-k, 0):32 - max(k, 0)]) ** 2))
+    errs.append(abs(est - s))                  # 反推的平移 vs 指令的平移
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li><code>psnr</code> 在完全相同时返回 99 而不是无穷大，图里封顶写成"≥ 60（完全相同）"；</li>
+<li>相机跟随误差靠"找最对得上的平移"反推运动，冻结画面时最对得上的平移是 0，和指令的 ±3 差 3 格，所以 frozen 正好是 3.00；</li>
+<li>good 的回访 PSNR 只有 33.6，不是因为它记错了，而是每帧都加了 0.02 的噪声——像素指标连"小噪声"和"记错了"都分不清，这也是要分维度测的原因。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>给 <code>run_model</code> 加一个 "slow" 模型：相机每帧只走指令的一半，三个指标各怎么变？</li>
+<li>把 good 的噪声从 0.02 调到 0.1，它的回访 PSNR 掉到多少？还能比 frozen 低多少？</li>
+</ul><nav class="pager"><a href="10-memory.html">← 第 10 章 · 长时记忆：转回来还是不是原来那面墙</a><a href="12-frontier.html">第 12 章 · 前沿与路线之争：渲染器、状态机和 agent →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

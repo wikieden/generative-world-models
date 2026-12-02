@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全流程框架</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 9 章 · minWM 一路改下来：模型每一步变成了什么</h1>
+<p class="sub">配套讲义：<a href="../lessons/09-full-stack.html">第 9 章 · 全流程开源框架：minWM 与 Matrix-Game</a>。同一个模型，从双向多步的文生视频底座，经过 4 个阶段，变成因果少步、能接相机动作的实时世界模型。右边的小方阵是它的注意力 mask（行看列，亮 = 能看）。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="s">阶段</label><input type="range" id="s" min="0" max="4" step="1" value="0"><span id="sv">0</span></div>
+<p class="note">看点：① 阶段 0 → 1：mask 从“全亮”变成块因果，开始能自回归、能接 KV cache；② 阶段 2：去噪步数从几十步降到 4 步；③ 阶段 3：非对称 DMD 用双向老师打分，把画质拉回来——速度不变，质量回升。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['s'],F=[[0],[1],[2],[3],[4]];
+const ST=[['底座','双向','50 步 × 2（CFG）','能生成视频，不能接动作，不能流式',0],['0 相机控制微调','双向','50 步 × 2','能跟相机轨迹，但还得一次生成整段',0],['1 AR 扩散训练','块因果','50 步','能一块一块往后生成，慢，有 exposure bias',1],['2 ODE / CD 初始化','块因果','4 步','快了，画质受 AR 老师限制',1],['3 非对称 DMD','块因果','4 步','自 rollout + 双向老师打分：快，画质回到双向水平',1]];
+const Q=[60,62,58,66,80];
+function render(s){s=+s;const st=ST[s];
+ ST.forEach((x,i)=>{R(20+i*128,52,118,34,i==s?'var(--accent)':'var(--line)',i==s?.85:.4);T(x[0],79+i*128,74,'middle','s')});
+ T(`注意力：${st[1]}`,40,120,'start','m');T(`去噪步数：${st[2]}`,40,150,'start','m');T(st[3],40,180,'start','m');
+ T('画质（示意）',40,222,'start','m');R(40,232,300,16,'var(--line)',.4);R(40,232,3*Q[s],16,s==4?'var(--good)':'var(--amber)',.85);
+ T('速度（示意）',40,272,'start','m');const sp=s<3?(s<2?20:40):280;R(40,282,300,16,'var(--line)',.4);R(40,282,sp,16,'var(--teal)',.85);
+ const x0=440,y0=110,cw=30;for(let i=0;i<6;i++)for(let j=0;j<6;j++){const on=st[4]?(Math.floor(j/2)<=Math.floor(i/2)):1;R(x0+j*cw,y0+i*cw,cw-3,cw-3,on?'var(--accent)':'var(--line)',on?.8:.3)}
+ T('行 = 正在算的帧，列 = 被看的帧',x0,y0+6*cw+20,'start','s');cap(`第 ${s+1} / 5 步：${st[0]}`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

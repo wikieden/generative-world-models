@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 6 章 · 动作怎么送进模型：adaLN、cross-attention、Plücker · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html" class="cur"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="6-adalncross-attentionplucker">第 6 章 · 动作怎么送进模型：adaLN、cross-attention、Plücker</h1><div class="run"><a class="btn" href="../animations/06-action-injection.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/generative-world-models/blob/main/code/notebooks/ch06_action_injection.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch06_action_injection.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/generative-world-models
+cd generative-world-models/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch06_action_injection.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：同样是"按下 W"，有的模型把它变成一组缩放系数，有的把它变成一个 token 让画面去"问"，有的把它换算成相机位姿、给每个像素一条光线。各自适合什么动作？为什么大家都冻结主干、只训动作模块？<br />
+讲解日期：2026-12-01 · 上一章：<a href="../lessons/05-diffusion-forcing.html">第 5 章 Diffusion Forcing</a> · 下一章：<a href="../lessons/07-self-forcing.html">第 7 章 Self Forcing</a><br />
+对应原文：LingBot-World <code>materials/text/papers/2601.20540-lingbot-world.txt</code> 数据（L224–L232）、动作表示与注入（L535–L556）、图示（L466–L471）；Matrix-Game 2.0 <code>2508.13009-matrix-game-2.txt</code> 动作模块（L380–L391）、底座（L445–L447、L465–L467）；Hunyuan-GameCraft-2 <code>2511.23429-hunyuan-gamecraft-2.txt</code>（L414–L421）；GameNGen <code>2408.14837-gamengen.txt</code>（L211–L219）；DIAMOND <code>2405.12399-diamond.txt</code>（L267–L270）；WorldMem <code>2504.12369-worldmem.txt</code>（L315–L317）；调研报告"开源线把闭源配方拆成了可下载的五个零件"一节<br />
+本章缩写：adaLN = adaptive Layer Normalization（自适应 / 层 / 归一化）；LN = LayerNorm（层 / 归一化）；MLP = Multi-Layer Perceptron（多层 / 感知机）；RoPE = Rotary Position Embedding（旋转 / 位置 / 嵌入）；SfM = Structure from Motion（从运动恢复结构）；WASD = 键盘 W、A、S、D 四个移动键；DiT = Diffusion Transformer（扩散 / Transformer）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>动作长什么样：离散按键（multi-hot）和连续视角</td>
+</tr>
+<tr>
+<td>2</td>
+<td>adaLN 和 cross-attention：调音量 vs 提问</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Plücker：把视角换成每个像素的一条光线</td>
+</tr>
+<tr>
+<td>4</td>
+<td>冻结主干、只训 adapter；"游戏数据学控制、真实视频学外观"</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-12-01">第一步：动作长什么样（2026-12-01）</h3>
+<p><strong>类比：遥控器 vs 方向盘。</strong> 遥控器上的按钮只有按下和没按下（离散）；方向盘转多少度是连续的。游戏里两种都有：WASD、跳、攻击是按钮，鼠标转视角是方向盘。</p>
+<p><strong>离散按键 → multi-hot</strong>：每个键一位，按下为 1，可以同时按几个。键序 [W, A, S, D, Space, Shift]，按住 W + Shift（冲刺前进）：</p>
+<div class="arithmatex">\[
+a = [1, 0, 0, 0, 0, 1]
+\]</div>
+<p><strong>连续视角</strong>：鼠标在一帧里移动了 <span class="arithmatex">\((\Delta x, \Delta y)\)</span> 像素，相当于相机偏航（yaw）和俯仰（pitch）转了多少度。</p>
+<p>调研报告的归纳：<strong>动作按"几何性"分工</strong>——离散、语义型的（跳、攻击、WASD）用嵌入或 multi-hot，走全局条件；转视角这种几何型的先换成相机位姿，再编码成逐像素的 Plücker 嵌入（第三步）。</p>
+<p><strong>一句话</strong>：按键编码成 multi-hot（可以多键同按），视角是连续的相机旋转；两类动作后面走不同的注入方式。</p>
+<h3 id="adaln-cross-attention-vs-2026-12-01">第二步：adaLN 和 cross-attention：调音量 vs 提问（2026-12-01）</h3>
+<p><strong>adaLN：调音量。</strong> 把每一层的特征先做层归一化，再用动作算出的缩放 <span class="arithmatex">\(\gamma\)</span>、平移 <span class="arithmatex">\(\beta\)</span> 调一下——像调音台上所有声道一起推推子：</p>
+<div class="arithmatex">\[
+h' = \text{LN}(h) \odot (1 + \gamma(a)) + \beta(a), \qquad \gamma(a) = a W_\gamma,\ \beta(a) = a W_\beta
+\]</div>
+<ul>
+<li><span class="arithmatex">\(h\)</span>：一个 token 的特征；<span class="arithmatex">\(\odot\)</span>：逐通道相乘；</li>
+<li><strong>整帧所有 token 共用同一组 <span class="arithmatex">\(\gamma, \beta\)</span></strong>——动作是"全局"的。</li>
+</ul>
+<p>DIAMOND 用的 adaptive group norm（第 4 章，L267–L270）、LingBot-World（L543–L547）都是这一类；DiT 本来就用 adaLN 注入扩散时间步，加动作只是多加一项。</p>
+<p><strong>cross-attention：提问。</strong> 画面 token 当 query，动作 token 当 key / value，每个画面 token 自己算"该听哪个动作多少"：</p>
+<div class="arithmatex">\[
+h' = h + \text{softmax}\!\left(\frac{(hW_q)(AW_k)^\top}{\sqrt{d}}\right) A W_v
+\]</div>
+<ul>
+<li><span class="arithmatex">\(A\)</span>：动作 token（每个键一个，或"键盘""鼠标"各一个）；</li>
+<li>每个 token 得到的注意力权重<strong>不一样</strong>——比如画面左边的 token 更关心"往左"。</li>
+</ul>
+<p>例子（玩具，3 个画面 token、2 个动作 token，代码见章末）：</p>
+<table>
+<thead>
+<tr>
+<th>画面 token</th>
+<th>听"动作 1"</th>
+<th>听"动作 2"</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.86</td>
+<td>0.14</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.12</td>
+<td>0.88</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.56</td>
+<td>0.44</td>
+</tr>
+</tbody>
+</table>
+<p>GameNGen 的按键 token 顶替文本走 cross-attention（第 4 章，L211–L219）；Matrix-Game 2.0 让<strong>键盘走 cross-attention、鼠标直接拼到输入潜变量上</strong>再过 MLP 和时间自注意力，并把键盘 token 的位置编码换成 RoPE 以支持长视频（L380–L391）。</p>
+<p><strong>场景代码</strong>（DiT block 里两种注入的写法，PyTorch）：</p>
+<pre><code class="language-python">import torch, torch.nn as nn
+
+class ActionBlock(nn.Module):
+    def __init__(self, d, d_act, n_heads=8):
+        super().__init__()
+        self.ln = nn.LayerNorm(d, elementwise_affine=False)
+        self.ada = nn.Linear(d_act, 2 * d)                     # adaLN：动作 → (γ, β)
+        nn.init.zeros_(self.ada.weight); nn.init.zeros_(self.ada.bias)   # 零初始化：一开始不改变底座
+        self.xattn = nn.MultiheadAttention(d, n_heads, batch_first=True)
+
+    def forward(self, h, a_vec, a_tokens):
+        g, b = self.ada(a_vec).chunk(2, dim=-1)                # [B, d] 各一份，整帧共用
+        h = self.ln(h) * (1 + g[:, None]) + b[:, None]         # adaLN：所有 token 一起调
+        h = h + self.xattn(h, a_tokens, a_tokens)[0]           # cross-attn：每个 token 自己问
+        return h
+</code></pre>
+<p><strong>一句话</strong>：adaLN 用动作算一组缩放平移、整帧共用，适合"全局"的按键；cross-attention 让每个画面 token 自己去问动作 token，能表达"哪里该受哪个动作影响"。</p>
+<h3 id="plucker2026-12-01">第三步：Plücker：把视角换成每个像素的一条光线（2026-12-01）</h3>
+<p><strong>类比：手电筒。</strong> 相机就像一束手电筒光：每个像素对应一条从相机中心射出去的光线。转头，光线方向全变；平移，光线方向不变但起点变了。</p>
+<p><strong>Plücker 嵌入</strong>：像素 <span class="arithmatex">\((u, v)\)</span> 的光线方向 <span class="arithmatex">\(d = R K^{-1}[u, v, 1]^\top\)</span>（归一化），相机中心 <span class="arithmatex">\(o\)</span>，记</p>
+<div class="arithmatex">\[
+\text{Plücker}(u, v) = (d,\ o \times d) \in \mathbb{R}^6
+\]</div>
+<ul>
+<li><span class="arithmatex">\(K\)</span>：相机内参；<span class="arithmatex">\(R, o\)</span>：相机的旋转和位置；</li>
+<li><span class="arithmatex">\(o \times d\)</span> 叫力矩（moment）：同一条光线换个起点表示，<span class="arithmatex">\(o \times d\)</span> 不变；</li>
+<li>每个像素 6 个数，整帧是 <span class="arithmatex">\(H \times W \times 6\)</span>，<strong>和画面逐位置对齐</strong>。</li>
+</ul>
+<p><strong>例子</strong>（4×4 像素的小相机，代码见章末）：左上角像素的方向</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>方向 <span class="arithmatex">\(d\)</span></th>
+<th>力矩 <span class="arithmatex">\(o \times d\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原位置</td>
+<td>(−0.514, −0.514, 0.686)</td>
+<td>(0, 0, 0)</td>
+</tr>
+<tr>
+<td>绕竖直轴转 10°</td>
+<td>(−0.388, −0.514, 0.765)</td>
+<td>(0, 0, 0)</td>
+</tr>
+<tr>
+<td>往右平移 1 米</td>
+<td>(−0.514, −0.514, 0.686)</td>
+<td>(0, −0.686, −0.514)</td>
+</tr>
+</tbody>
+</table>
+<p>转头改方向、平移改力矩，两种运动都被区分开了——这是 adaLN 那一组全局系数表达不了的几何信息。</p>
+<p><img alt="三种注入方式" src="../figures/06-action-injection-three.png" />
+<em>图 6-1 · adaLN 调整体、cross-attention 让 token 各自提问、Plücker 给每个像素一条光线</em></p>
+<p><img alt="Plücker 的光线" src="../figures/06-action-injection-plucker.png" />
+<em>图 6-2 · 俯视示意：转头时光线方向变，平移时方向不变、力矩变</em></p>
+<p><strong>谁在用</strong>：LingBot-World 用 Plücker 表示相机旋转、multi-hot 表示 WASD，两者按通道拼接后经 adaLN 注入（L537–L547）；Hunyuan-GameCraft-2 把按键先映射成连续相机参数，再编码成 Plücker、以 token 相加的方式注入（L414–L421）；WorldMem 给每个记忆帧也配 Plücker 嵌入，让模型知道"这帧是从哪看的"（L315–L317，第 10 章）。</p>
+<p><strong>一句话</strong>：Plücker 把相机位姿变成每个像素一条光线 <span class="arithmatex">\((d, o \times d)\)</span>，和画面逐像素对齐，转头和平移都能分清。</p>
+<h3 id="adapter2026-12-01">第四步：冻结主干、只训 adapter（2026-12-01）</h3>
+<p><strong>LingBot-World 的做法</strong>（L549–L556）：冻结预训练世界模型的 DiT 主干，<strong>只训新加的动作 adapter</strong>（动作嵌入投影 + adaLN 参数）。两个理由：</p>
+<ol>
+<li>把"会生成视频"和"会听动作"两种能力分开；</li>
+<li>高质量带动作标签的数据很少（或是合成的），全量微调容易<strong>灾难性遗忘</strong>、画质下降。</li>
+</ol>
+<p><strong>adapter 有多小</strong>（示意尺寸，代码见章末）：隐藏维 <span class="arithmatex">\(d = 1536\)</span>、30 个 block、动作嵌入 64 维，每个 block 一个 <span class="arithmatex">\(64 \to 2d\)</span> 的投影：</p>
+<div class="arithmatex">\[
+30 \times 64 \times 2 \times 1536 = 5{,}898{,}240 \approx 5.9\text{M}
+\]</div>
+<p>约占一个 13 亿参数主干的 0.45%。</p>
+<p><strong>数据：游戏学控制、真实视频学外观。</strong> 调研报告的总结：</p>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>提供什么</th>
+<th>动作标签从哪来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>游戏 / 虚幻引擎录制</td>
+<td>精确的按键、相机</td>
+<td>引擎直接记录（Matrix-Game 2.0 约 1200 小时）</td>
+</tr>
+<tr>
+<td>真实视频</td>
+<td>真实的外观和光照</td>
+<td>没有标签，用 MegaSAM 估相机位姿当伪标签（LingBot-World L228–L230）</td>
+</tr>
+</tbody>
+</table>
+<p>Plücker 是两者之间的桥：游戏的按键能换算成相机运动，真实视频的相机运动能被估计出来，两边说同一种"语言"。另一个观察：<strong>大规模开源模型里，潜在动作（第 3 章的 LAM）消失了</strong>——相机运动能被直接估出来，比学潜在动作更准。</p>
+<p>注意：调研报告没有找到"同一个底座上 adaLN、cross-attention、Plücker 三种注入"的严格对比消融，上面的分工是经验归纳（study-plan 里程碑 GW-M5 就是补这个对比）。</p>
+<p><strong>一句话</strong>：动作模块很小（主干的不到 1%），冻结主干只训它，既保画质又省数据；游戏数据给精确动作，真实视频用估计的位姿当伪标签，Plücker 把两者接起来。</p>
+<h3 id="_2">动画演示：同一个按键，三种送进模型的方式</h3>
+<p><img alt="三种动作注入" src="../animations/06-action-injection.gif" /></p>
+<p>可交互版：<a href="../animations/06-action-injection.html">animations/06-action-injection.html</a>（选择：方式；滑块：视角偏航）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>adaLN：16 个画面 token 的颜色一起变（第二步）；</li>
+<li>cross-attention：每个 token 连向"键盘""鼠标"两个动作 token 的线粗细不同（第二步）；</li>
+<li>Plücker：拖偏航滑块，每个 token 的光线方向都转，左右两边方向不同（第三步）。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：一个赛车游戏有"油门（0–1 连续）、刹车（0–1）、方向盘（−1 到 1）"三个动作。你会用 multi-hot、连续向量还是 Plücker？为什么？</p>
+<p><strong>题 2</strong>（第二步）：adaLN 的缩放写成 <span class="arithmatex">\(1 + \gamma\)</span> 而不是 <span class="arithmatex">\(\gamma\)</span>，并且把投影层零初始化。这两个设计合起来，在训练刚开始时有什么效果？</p>
+<p><strong>题 3</strong>（第三步）：相机原地转 360°，Plücker 嵌入回到原样吗？如果用"累计转了多少度"这一个数当条件，会有什么问题？</p>
+<p><strong>题 4</strong>（第四步）：只训 adapter 时，主干冻结。如果动作需要模型生成一个底座从没见过的东西（比如"开枪冒火光"），只训 adapter 够吗？</p>
+<p><strong>作答</strong>：（待作答）</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>按钮 multi-hot，方向盘连续，几何动作换位姿；</p>
+<p>adaLN 调音量全帧一起推，cross-attn 每个 token 自己问；</p>
+<p>Plücker 一像素一光线，转头改方向，平移改力矩；</p>
+<p>主干冻住只训小 adapter，游戏学控制，真视频学外观。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>G12、G13（见 <a href="../review.html">review.md</a>）；练习作答后按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ LingBot-World（arXiv 2601.20540）</td>
+<td>动作表示与注入（L535–L556）、数据（L224–L232）</td>
+<td>Plücker + multi-hot → adaLN，冻结主干</td>
+</tr>
+<tr>
+<td>Matrix-Game 2.0（arXiv 2508.13009）</td>
+<td>§4.1 动作模块（L380–L391）</td>
+<td>键盘 cross-attn、鼠标拼接 + RoPE</td>
+</tr>
+<tr>
+<td>Hunyuan-GameCraft-2（arXiv 2511.23429）</td>
+<td>L414–L421</td>
+<td>按键 → 相机参数 → Plücker，token 相加</td>
+</tr>
+<tr>
+<td>Open-Oasis（GitHub etched-ai/open-oasis）</td>
+<td>模型代码</td>
+<td>500M 开源 DiT 世界模型的 adaLN 动作注入</td>
+</tr>
+<tr>
+<td>Light Field Networks（Sitzmann et al. 2021）</td>
+<td>Plücker 一节</td>
+<td>Plücker 坐标的来源（WorldMem 引用，未下载）</td>
+</tr>
+<tr>
+<td><a href="https://wikieden.github.io/diffusion-from-scratch/lessons/16-dit-sd3.html">《从零读懂扩散模型》第 16 章 DiT</a></td>
+<td>adaLN-Zero 一节</td>
+<td>DiT 里 adaLN 怎么注入时间步和类别</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>Plücker 坐标</strong>：一条三维直线用 <span class="arithmatex">\((d, m)\)</span> 表示，<span class="arithmatex">\(d\)</span> 方向、<span class="arithmatex">\(m = o \times d\)</span> 力矩，满足 <span class="arithmatex">\(d \cdot m = 0\)</span>；同一条线上任意点 <span class="arithmatex">\(o' = o + \lambda d\)</span> 给出相同的 <span class="arithmatex">\(m\)</span>。</li>
+<li><strong>FiLM（特征线性调制）</strong>：adaLN 是 FiLM 的一种：用条件算出的逐通道缩放和平移调制特征。</li>
+<li><strong>零初始化</strong>：投影层权重为 0 时 <span class="arithmatex">\(\gamma = \beta = 0\)</span>，<span class="arithmatex">\(h' = \text{LN}(h)\)</span>，加上 adapter 的模型一开始和原模型行为一样，训练更稳。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(h' = \text{LN}(h)(1 + \gamma(a)) + \beta(a)\)</span></td>
+<td>adaLN 注入动作</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(h' = h + \text{softmax}(QK^\top/\sqrt d)V\)</span>，<span class="arithmatex">\(Q\)</span> 来自画面、<span class="arithmatex">\(K, V\)</span> 来自动作</td>
+<td>cross-attention 注入动作</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\((d, o \times d)\)</span>，<span class="arithmatex">\(d = RK^{-1}[u, v, 1]^\top\)</span></td>
+<td>Plücker 嵌入</td>
+</tr>
+<tr>
+<td>adapter 参数 <span class="arithmatex">\(= n_{\text{block}} \times d_{\text{act}} \times 2d\)</span></td>
+<td>只训 adaLN 投影时的参数量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>用 Python（NumPy）把讲义里讲过的数算一遍，不算练习题。代码在仓库本地 <code>generative-world-models/solutions/chapter-code/ch06_action_injection.py</code>，配套测试 <code>tests/test_ch05_08.py</code>，notebook 在 <code>notebooks/ch06_action_injection.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd generative-world-models/solutions/chapter-code  
+uv run python ch06_action_injection.py  
+uv run pytest tests/test_ch05_08.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>multi-hot</td>
+<td><code>multi_hot</code></td>
+<td>W + Shift → [1, 0, 0, 0, 0, 1]</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>adaLN</td>
+<td><code>adaln</code></td>
+<td>3 个 token 共用一组 γ、β</td>
+</tr>
+<tr>
+<td>第二步</td>
+<td>cross-attention</td>
+<td><code>cross_attention</code></td>
+<td>权重 [0.86, 0.14] / [0.12, 0.88] / [0.56, 0.44]</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>Plücker</td>
+<td><code>plucker</code></td>
+<td>形状 (4, 4, 6)；转 10° 改方向，平移 1 米改力矩</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>adapter 参数</td>
+<td><code>adapter_params</code></td>
+<td>5.9M，约 0.45%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">d = R @ Kinv @ np.array([j + 0.5, i + 0.5, 1.0])   # 像素中心 → 相机坐标 → 世界坐标的方向
+d /= np.linalg.norm(d)
+out[i, j] = np.r_[d, np.cross(t, d)]                # (方向, 力矩)：6 维
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>像素坐标加了 0.5，取的是像素<strong>中心</strong>的光线；不加的话光线穿过像素左上角，整张图偏半个像素；</li>
+<li>代码里的 <code>R, t</code> 是"相机到世界"的旋转和相机中心位置；很多库（如 minWM 用的外参 <span class="arithmatex">\(T_{cw}\)</span>）存的是"世界到相机"，用之前要求逆；</li>
+<li>cross-attention 的三个投影矩阵单独用了一个随机种子 <code>r2</code>，只是为了让三行权重看起来不一样，便于讲解。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>plucker</code> 的偏航从 10° 改成 180°，左上像素的方向变成什么？</li>
+<li>把 <code>adapter_params(1536, 64, 30)</code> 的动作嵌入维度改成 256，adapter 占主干多少？</li>
+</ul><nav class="pager"><a href="05-diffusion-forcing.html">← 第 5 章 · Diffusion Forcing：每一帧自己的噪声等级</a><a href="07-self-forcing.html">第 7 章 · 蒸馏到少步因果：DMD → CausVid → Self Forcing →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

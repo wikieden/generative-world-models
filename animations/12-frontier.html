@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>路线之争</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 12 章 · 谁来记住“世界的状态”：五种架构走一帧</h1>
+<p class="sub">配套讲义：<a href="../lessons/12-frontier.html">第 12 章 · 前沿与路线之争：渲染器、状态机和 agent</a>。同一个时刻：玩家按下“开门”。看每种架构里，门的状态（开 / 关）存在哪、谁负责把它画出来。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="r">路线</label><input type="range" id="r" min="0" max="4" step="1" value="0"><span id="rv">0</span></div>
+<p class="note">看点：① 纯神经引擎：门开没开只存在像素和上下文里，转头再转回来可能“忘了”；② 引擎管逻辑 / 规划器 / 3D 状态：都把状态搬到像素模型外面，像素模型只当渲染器；③ JEPA：不画像素，只在特征空间里预测“门开之后”的表征，用来做规划。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['r'],F=[[0],[1],[2],[3],[4]];
+const RT=[['纯神经引擎','Genie 3、Matrix-Game 3.0',['按键','像素模型（状态 + 渲染）','画面'],'门的状态只在像素和最近的上下文里'],
+ ['引擎管逻辑','Matrix-Game 4.0',['按键','游戏引擎（状态：door=open）','像素模型（重渲染）','画面'],'引擎记得门开了，模型只负责画得好看'],
+ ['规划器 + 渲染器','Genie 4',['目标','Gemini（拆步骤、检查）','像素模型（渲染）','画面'],'导演检查“门开了吗”，不对就重来'],
+ ['显式 3D 状态','Voyager、Marble',['相机','3D 缓存（点云 / 高斯）','投影 + 像素模型补全','画面'],'几何持久，动态物体（门转动）难'],
+ ['表征空间预测','V-JEPA 2',['按键','编码器','预测器（特征空间）','规划用的表征'],'不画像素，省算力，但给人看不了']];
+function render(r){r=+r;const rt=RT[r],n=rt[2].length,w=(620-(n-1)*30)/n;
+ rt[2].forEach((s,i)=>{const x=30+i*(w+30);const hold=s.includes('状态')||s.includes('3D')||s.includes('Gemini')||s.includes('预测器');R(x,120,w,70,hold?'var(--warm)':'var(--accent)',hold?.8:.45);
+  s.split('（').forEach((p,k)=>T(k?'（'+p:p,x+w/2,148+k*20,'middle','s'));if(i<n-1)AR(x+w+2,155,x+w+28,155,'var(--text)',1.5)});
+ T(`代表：${rt[1]}`,30,240,'start','m');T(rt[3],30,270,'start','m');T('橙色 = 状态存在这里',30,310,'start','s');
+ cap(`路线 ${r+1}：${rt[0]}`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

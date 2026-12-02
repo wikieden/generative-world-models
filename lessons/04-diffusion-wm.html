@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 4 章 · DIAMOND 与 GameNGen：连续扩散当世界模型 · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html" class="cur"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="4-diamond-gamengen">第 4 章 · DIAMOND 与 GameNGen：连续扩散当世界模型</h1><div class="run"><a class="btn" href="../animations/04-diffusion-wm.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/generative-world-models/blob/main/code/notebooks/ch04_diffusion_wm.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch04_diffusion_wm.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/generative-world-models
+cd generative-world-models/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch04_diffusion_wm.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：把"下一帧"交给扩散模型去画，动作和历史帧从哪里送进去？为什么 4 步去噪就够、1 步会糊？GameNGen 怎么对付第 1 章说的自回归漂移？<br />
+讲解日期：2026-12-01 · 上一章：<a href="../lessons/03-genie-lam.html">第 3 章 Genie</a> · 下一章：<a href="../lessons/05-diffusion-forcing.html">第 5 章 Diffusion Forcing</a><br />
+对应原文：DIAMOND <code>materials/text/papers/2405.12399-diamond.txt</code> 摘要（L20–L33）、§1（L95–L123）、§3 EDM 与网络（L227–L270）、§5.1 DDPM vs EDM（L380–L417）、§5.2 步数（L420–L440）、§6 CS:GO（L480–L505）；GameNGen <code>2408.14837-gamengen.txt</code> §3.2（L211–L229）、§3.2.1 噪声增强（L232–L242）、§3.2.2 解码器微调（L244–L256）、§3.3（L265–L303）、表 1（L283–L296）、超参（L336–L337）、表 2（L428–L440）、§5.2.2（L443–L458）<br />
+本章缩写：DIAMOND = DIffusion As a Model Of eNvironment Dreams（把扩散当作环境梦境的模型，论文自己的名字）；EDM = Elucidating the Design space of diffusion Models（阐明 / 设计空间 / 扩散模型）；DDPM = Denoising Diffusion Probabilistic Models（去噪 / 扩散 / 概率 / 模型）；DDIM = Denoising Diffusion Implicit Models（去噪 / 扩散 / 隐式 / 模型）；CFG = Classifier-Free Guidance（无 / 分类器 / 引导）；HNS = Human-Normalized Score（人类 / 归一化 / 分数）；HUD = Heads-Up Display（抬头 / 显示，游戏画面底部的血量弹药栏）；TPU = Tensor Processing Unit（张量 / 处理 / 单元）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>DIAMOND：像素扩散当世界模型，历史拼通道、动作进归一化层</td>
+</tr>
+<tr>
+<td>2</td>
+<td>为什么 1 步会糊：L2 的最优解是所有可能结果的平均</td>
+</tr>
+<tr>
+<td>3</td>
+<td>GameNGen：Stable Diffusion 改装，4 步 DDIM、20 FPS</td>
+</tr>
+<tr>
+<td>4</td>
+<td>噪声增强：训练时故意把历史弄脏</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="diamond2026-12-01">第一步：DIAMOND：像素扩散当世界模型（2026-12-01）</h3>
+<p><strong>类比：临摹 vs 拼图。</strong> 第 3 章的离散路线像拼图：画面只能用固定的几千块拼。DIAMOND 换成临摹：直接在像素上一笔笔画，想画多细就画多细。</p>
+<p><strong>动机</strong>（L95–L104）：离散 latent 是有损压缩，可能丢掉"远处的红绿灯、行人"这种对决策要紧的小细节；加多 token 能缓解，但算力跟着涨。</p>
+<p><strong>结构</strong>（L260–L270）：</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>怎么送进 U-Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>过去 <span class="arithmatex">\(L\)</span> 帧画面</td>
+<td>和"正在去噪的下一帧"<strong>按通道拼接</strong>（channel-wise concatenation）</td>
+</tr>
+<tr>
+<td>过去 <span class="arithmatex">\(L\)</span> 个动作</td>
+<td>进残差块里的 <strong>adaptive group normalization</strong>（归一化后的特征被动作算出的缩放、平移调制，第 6 章细讲）</td>
+</tr>
+<tr>
+<td>噪声等级</td>
+<td>同样走归一化层</td>
+</tr>
+</tbody>
+</table>
+<p>扩散的写法用 <strong>EDM</strong>（L227–L230），不是 DDPM。§5.1（L380–L417）做了对比：步数少（<span class="arithmatex">\(n \le 10\)</span>）时，DDPM 版世界模型很快漂出分布，EDM 版即使 <span class="arithmatex">\(n = 1\)</span> 也稳。原因是 EDM 按噪声大小自适应地混合"预测信号"和"预测噪声"，高噪声时不会因为"只预测噪声"而给出糟糕的估计（L409–L417）。</p>
+<p><strong>结果</strong>：完全在 DIAMOND 的想象里训练的 agent，Atari 100k 平均 HNS <strong>1.46</strong>（L29、L117），当时同类最佳（IRIS 是 1.046，第 3 章）。再把 U-Net 从 4M 放大到 <strong>381M</strong>（含 51M 上采样器），用 87 小时 CS:GO 录像训了 12 天（RTX 4090），做出能玩的神经游戏引擎，RTX 3090 上约 <strong>10 Hz</strong>（L495–L505）。</p>
+<p><strong>补基础</strong>：EDM 的预条件化和采样，见<a href="https://wikieden.github.io/diffusion-from-scratch/lessons/11-edm.html">《从零读懂扩散模型》第 11 章 EDM</a>。</p>
+<p><strong>一句话</strong>：DIAMOND 直接在像素上做条件扩散，历史帧拼通道、动作进归一化层，用 EDM 让少步去噪也稳定。</p>
+<h3 id="1-l2-2026-12-01">第二步：为什么 1 步会糊：L2 的最优解是所有可能结果的平均（2026-12-01）</h3>
+<p><strong>类比：猜硬币。</strong> 对手下一拳往左还是往右各一半，让你"一次画准"，画在哪里平均误差最小？画在正中间——两边都不像。</p>
+<p><strong>公式</strong>（§5.2，L420–L440）：去噪器是用 L2 损失训的，所以一步预测的最优解是后验均值：</p>
+<div class="arithmatex">\[
+\hat x_0^{\text{1步}} = \mathbb{E}[x_0 \mid x_t]
+\]</div>
+<p>如果下一帧有两种可能（左 / 右各 50%），<span class="arithmatex">\(\mathbb{E}\)</span> 落在中间，画出来是一团糊。多步采样每一步都往某一个模式靠，最后落到其中一个，画面清楚。</p>
+<p><strong>例子</strong>：结果 <span class="arithmatex">\(-1\)</span> 和 <span class="arithmatex">\(+1\)</span> 各 50%，一步预测 <span class="arithmatex">\(0.5 \times (-1) + 0.5 \times (+1) = 0\)</span>；多步采样落到 <span class="arithmatex">\(+1\)</span> 或 <span class="arithmatex">\(-1\)</span> 之一。</p>
+<p>DIAMOND 的 Boxing 例子：黑拳手由游戏 AI 控制、动作不可预测，1 步把他画成残影；白拳手由 agent 控制、动作是已知的条件，1 步也画得准。所以 DIAMOND 所有实验固定 <span class="arithmatex">\(n = 3\)</span>（L431–L433）。</p>
+<p><img alt="为什么 1 步会糊" src="../figures/04-diffusion-wm-blur.png" />
+<em>图 4-1 · 左：真实的两种可能；中：1 步去噪画在平均值；右：多步采样落到其中一个</em></p>
+<p><strong>一句话</strong>：一步去噪 = 后验均值，未来有多种可能时就是"几种可能叠在一起"，所以会糊；动作越确定、画面越确定，步数就可以越少。</p>
+<h3 id="gamengenstable-diffusion-4-ddim20-fps2026-12-01">第三步：GameNGen：Stable Diffusion 改装，4 步 DDIM、20 FPS（2026-12-01）</h3>
+<p><strong>改装三处</strong>（§3.2，L211–L219）：</p>
+<ol>
+<li>去掉文本条件；</li>
+<li>每个按键学一个嵌入，变成 <strong>1 个 token</strong>，<strong>顶替</strong>原来"文本 → cross-attention"的位置；</li>
+<li>过去 64 帧先用 VAE 编码，按通道拼到带噪的当前帧潜变量上（也试过用 cross-attention 送历史帧，没有明显好处）。</li>
+</ol>
+<p>训练损失是 v-prediction 的扩散损失（式 1，L221–L229）：</p>
+<div class="arithmatex">\[
+\mathcal{L} = \mathbb{E}_{t,\epsilon,T}\big\lVert v(\epsilon, x_0, t) - v_{\theta'}\big(x_t, t, \{\phi(o_{i&lt;n})\}, \{A_{\text{emb}}(a_{i&lt;n})\}\big)\big\rVert_2^2
+\]</div>
+<ul>
+<li><span class="arithmatex">\(\phi\)</span>：VAE 编码器；<span class="arithmatex">\(A_{\text{emb}}\)</span>：按键嵌入；<span class="arithmatex">\(x_0 = \phi(o_n)\)</span>：要画的那一帧的潜变量；</li>
+<li>条件里的 <span class="arithmatex">\(o_{i&lt;n}\)</span> 全是真实帧——第 1 章的 teacher forcing。</li>
+</ul>
+<p><img alt="GameNGen 结构" src="../figures/04-diffusion-wm-gamengen.png" />
+<em>图 4-2 · 历史帧拼通道、按键 token 顶替文本 cross-attention、上下文帧加噪（第四步）</em></p>
+<p><strong>时间账</strong>（§3.3.2，L271–L303）：单 TPU-v5 上，一次去噪 10 ms，一次解码 10 ms：</p>
+<div class="arithmatex">\[
+\text{每帧} = n \times 10 + 10 \ \text{ms}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>步数</th>
+<th>每帧</th>
+<th>FPS</th>
+<th>PSNR（表 1）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>20 ms</td>
+<td>50</td>
+<td>25.47</td>
+</tr>
+<tr>
+<td>1（蒸馏）</td>
+<td>20 ms</td>
+<td>50</td>
+<td>31.10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>30 ms</td>
+<td>33</td>
+<td>31.91</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><strong>50 ms</strong></td>
+<td><strong>20</strong></td>
+<td><strong>32.58</strong></td>
+</tr>
+<tr>
+<td>8</td>
+<td>90 ms</td>
+<td>11</td>
+<td>32.55</td>
+</tr>
+<tr>
+<td>64</td>
+<td>650 ms</td>
+<td>1.5</td>
+<td>32.19</td>
+</tr>
+</tbody>
+</table>
+<p>4 步之后再多走没有好处。作者的解释（L296–L298）：DOOM 的画面空间窄，再加上过去帧的条件很强。1 步蒸馏能到 50 FPS，但画质有损，所以最终用 4 步（L300–L303）。</p>
+<p><img alt="步数 vs PSNR" src="../figures/04-diffusion-wm-steps.png" />
+<em>图 4-3 · GameNGen 表 1：4 步最好，1 步掉了约 7 dB</em></p>
+<p>另外两个细节：只对"过去画面"用 CFG、权重 1.5（L265–L269，权重大了伪影会被自回归放大）；SD 的 VAE 把底部 HUD 的小字画花了，于是<strong>单独微调解码器</strong>（L244–L256），不影响自回归，因为模型只在潜变量上自回归。</p>
+<p><strong>场景代码</strong>（diffusers 里"按键替换文本"的写法；<code>[GPU]</code>）：</p>
+<pre><code class="language-python">import torch, torch.nn as nn
+from diffusers import UNet2DConditionModel
+
+unet = UNet2DConditionModel.from_pretrained(&quot;CompVis/stable-diffusion-v1-4&quot;, subfolder=&quot;unet&quot;)
+# 输入通道从 4 扩到 4 + 64×4：带噪当前帧 + 64 帧历史潜变量按通道拼接
+unet.conv_in = nn.Conv2d(4 + 64 * 4, unet.conv_in.out_channels, 3, padding=1)
+act_emb = nn.Embedding(n_actions, 768)                     # 每个键一个 token，维度对齐 SD 文本嵌入
+def denoise(x_t, t, past_latents, past_actions):
+    inp = torch.cat([x_t, past_latents.flatten(1, 2)], dim=1)       # [B, 4+256, h, w]
+    return unet(inp, t, encoder_hidden_states=act_emb(past_actions)).sample   # 按键顶替文本
+</code></pre>
+<p><strong>一句话</strong>：GameNGen 把 SD 改成"64 帧历史拼通道 + 64 个按键当文本"，4 步 DDIM 每帧 50 ms，单 TPU 20 FPS；4 步之后再加步数没有好处。</p>
+<p><strong>补基础</strong>：DDIM 少步采样，见<a href="https://wikieden.github.io/diffusion-from-scratch/lessons/07-ddim.html">《从零读懂扩散模型》第 7 章 DDIM</a>；CFG 见<a href="https://wikieden.github.io/diffusion-from-scratch/lessons/14-guidance.html">第 14 章 引导</a>。</p>
+<h3 id="2026-12-01">第四步：噪声增强：训练时故意把历史弄脏（2026-12-01）</h3>
+<p><strong>问题</strong>（§3.2.1，L232–L236）：第 1 章说过，训练时上下文是真实帧、推理时是自己画的帧，误差会累积。GameNGen 图 4：玩家站着不动，画质 20–30 步后就崩。</p>
+<p><strong>做法</strong>（L236–L242、L336–L337）：训练时给<strong>上下文帧</strong>的潜变量加高斯噪声，噪声水平 <span class="arithmatex">\(\alpha\)</span> 在 <span class="arithmatex">\([0, 0.7]\)</span> 里均匀抽，切成 <strong>10 档</strong>，每档学一个嵌入告诉模型"这次历史被弄脏了多少"：</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(\alpha\)</span></th>
+<th>落在第几档</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.00</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.05</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0.35</td>
+<td>5</td>
+</tr>
+<tr>
+<td>0.69</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>模型于是学会"历史有点不对时，修正着往下画"。推理时可以选加多少噪，原文发现不加噪也比没训过噪声增强好得多。</p>
+<p><strong>消融</strong>（§5.2.2，L443–L458）：去掉噪声增强，自回归 10–20 帧后 LPIPS 迅速变大、PSNR 下降；加上之后稳定。</p>
+<p><strong>上下文长度</strong>（表 2，L428–L440，teacher forcing 评估）：</p>
+<table>
+<thead>
+<tr>
+<th>历史帧数</th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+<th>8</th>
+<th>16</th>
+<th>32</th>
+<th>64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PSNR</td>
+<td>20.94</td>
+<td>22.03</td>
+<td>22.26</td>
+<td>22.26</td>
+<td>22.28</td>
+<td>22.31</td>
+<td>22.36</td>
+</tr>
+</tbody>
+</table>
+<p>从 1 帧到 2 帧涨得最多，之后几乎持平（表 1 和表 2 的评估集不同，绝对值不能直接比）。原文结论：再加长上下文收益很小，要改架构才行——这是第 10 章"记忆"的起点。</p>
+<p><strong>一句话</strong>：训练时给历史帧加 0–0.7 的噪声并告诉模型加了多少，模型学会修正画歪的历史，自回归就不再 20 帧就崩；这是第 5 章 Diffusion Forcing 的一个手工特例。</p>
+<h3 id="gamengen-4-1-50-ms">动画演示：GameNGen 的一帧：4 步去噪 + 1 次解码 = 50 ms</h3>
+<p><img alt="GameNGen 的时间账" src="../animations/04-diffusion-wm.gif" /></p>
+<p>可交互版：<a href="../animations/04-diffusion-wm.html">animations/04-diffusion-wm.html</a>（选择：去噪步数；滑块：已经走了几步）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左边格子从乱到清：每走一步去噪，噪声少一截（第三步）；</li>
+<li>右上的时间条：绿格是去噪、紫格是解码，红虚线是 50 ms；</li>
+<li>选 1 步：画面糊（第二步），但只要 20 ms；选 16 步：170 ms，PSNR 不升反降（第三步）。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：DIAMOND 把历史帧按通道拼接，GameNGen 也这么做，而 Genie 用的是 Transformer 的时间注意力。拼通道的做法在历史帧变多时有什么问题？（提示：64 帧 × 4 通道）</p>
+<p><strong>题 2</strong>（第二步）：同样是 1 步去噪，为什么 Breakout 可以、Boxing 不行？用"后验有几个模式"回答。</p>
+<p><strong>题 3</strong>（第三步）：GameNGen 在 TPU-v5 上一步去噪 10 ms。如果换到一张慢 3 倍的卡，要保持 20 FPS，最多能走几步？画质会怎样？</p>
+<p><strong>题 4</strong>（第四步）：噪声增强的最大噪声为什么不取 1.0（纯噪声）？如果取 1.0 会发生什么？</p>
+<p><strong>作答</strong>：（待作答）</p>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>临摹不拼图：历史拼通道，动作进归一，EDM 少步也不晃；</p>
+<p>一步是均值，两种可能叠成糊，多步才落到一边；</p>
+<p>SD 去文本，按键当 token，四步五十毫秒、二十帧；</p>
+<p>历史故意加点噪，告诉模型脏几分，画歪了也能拉回来。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>G08、G09（见 <a href="../review.html">review.md</a>）；练习作答后按答错、卡住的地方再补。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ GameNGen（arXiv 2408.14837）</td>
+<td>§3.2–§3.3（L211–L303）、§5.2（L406–L458）</td>
+<td>改装 SD、噪声增强、步数和上下文消融</td>
+</tr>
+<tr>
+<td>★ DIAMOND（arXiv 2405.12399）</td>
+<td>§3（L227–L270）、§5（L380–L440）、§6（L480–L505）</td>
+<td>EDM 世界模型、1 步为什么糊、CS:GO</td>
+</tr>
+<tr>
+<td>DIAMOND 代码（GitHub eloialonso/diamond）</td>
+<td>README</td>
+<td>Atari 小规模训练（study-plan 里程碑 GW-M3）</td>
+</tr>
+<tr>
+<td><a href="https://wikieden.github.io/diffusion-from-scratch/lessons/index.html">《从零读懂扩散模型》</a></td>
+<td>第 7 章 DDIM、第 11 章 EDM、第 14 章 引导、第 15 章 LDM</td>
+<td>本章用到的扩散基础</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>L2 回归的最优解是条件期望</strong>：<span class="arithmatex">\(\arg\min_f \mathbb{E}\lVert x_0 - f(x_t)\rVert^2 = \mathbb{E}[x_0 \mid x_t]\)</span>；多模态时期望落在模式之间。</li>
+<li><strong>v-prediction</strong>：<span class="arithmatex">\(v = \sqrt{\bar\alpha_t}\,\epsilon - \sqrt{1-\bar\alpha_t}\,x_0\)</span>，在高噪声和低噪声两端都比纯预测 <span class="arithmatex">\(\epsilon\)</span> 稳。</li>
+<li><strong>噪声增强 ≈ 训练时模拟推理误差</strong>：给条件加噪相当于让模型见过"有误差的历史"，缩小训练和推理的分布差。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\hat x_0^{\text{1步}} = \mathbb{E}[x_0 \mid x_t]\)</span></td>
+<td>1 步去噪 = 后验均值，多模态时会糊</td>
+</tr>
+<tr>
+<td>每帧 <span class="arithmatex">\(= n \times 10 + 10\)</span> ms（TPU-v5）</td>
+<td>GameNGen 的时间账</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathcal{L} = \lVert v - v_{\theta'}(x_t, t, \phi(o_{&lt;n}), A_{\text{emb}}(a_{&lt;n}))\rVert^2\)</span></td>
+<td>GameNGen 的训练损失（式 1）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\alpha \sim U[0, 0.7]\)</span>，10 档</td>
+<td>噪声增强</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>用 Python（NumPy）把讲义里讲过的数算一遍，不算练习题。代码在仓库本地 <code>generative-world-models/solutions/chapter-code/ch04_diffusion_wm.py</code>，配套测试 <code>tests/test_ch01_04.py</code>，notebook 在 <code>notebooks/ch04_diffusion_wm.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd generative-world-models/solutions/chapter-code  
+uv run python ch04_diffusion_wm.py  
+uv run pytest tests/test_ch01_04.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步</td>
+<td>1 步 = 后验均值</td>
+<td><code>one_step_guess</code>、<code>multi_step_sample</code></td>
+<td>0.0（糊）；1.0（落到一边）</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>每帧 = n × 10 + 10 ms</td>
+<td><code>gamengen_latency_ms</code></td>
+<td>1 步 20 ms / 50 FPS；4 步 50 ms / 20 FPS；20 步 210 ms / 4.8 FPS</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>表 1</td>
+<td><code>GAMENGEN_STEPS_PSNR</code></td>
+<td>4 步 32.58 最高</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>噪声分档</td>
+<td><code>noise_bucket</code></td>
+<td>0.00 / 0.05 / 0.35 / 0.69 → 0 / 0 / 5 / 9</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>表 2</td>
+<td><code>GAMENGEN_CONTEXT_PSNR</code></td>
+<td>1 帧 20.94 → 64 帧 22.36</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">def noise_bucket(alpha, max_level=0.7, n_buckets=10):
+    return min(int(alpha / max_level * n_buckets), n_buckets - 1)   # 0.7 正好会算出 10，夹回 9
+
+def one_step_guess(outcomes, probs):
+    return float(np.dot(outcomes, probs))                           # L2 最优 = 期望
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><code>noise_bucket(0.7)</code> 不夹的话会得到第 10 档（越界），所以末尾 <code>min(..., 9)</code>；论文只说"10 embedding buckets"，边界怎么处理是实现细节；</li>
+<li><code>GAMENGEN_STEPS_PSNR</code> 和 <code>GAMENGEN_CONTEXT_PSNR</code> 来自两张评估设置不同的表（前者见附录 A.6，后者 8912 个测试样本），绝对值相差约 10 dB，只能各自看趋势。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>gamengen_latency_ms</code> 的 <code>step_ms</code> 改成 30（慢 3 倍的卡），列出 1–8 步的 FPS；</li>
+<li>把 <code>one_step_guess</code> 的概率改成 0.9 / 0.1，一步预测离哪个模式更近？还算"糊"吗？</li>
+</ul><nav class="pager"><a href="03-genie-lam.html">← 第 3 章 · Genie：离散 token、MaskGIT 和潜在动作</a><a href="05-diffusion-forcing.html">第 5 章 · Diffusion Forcing：每一帧自己的噪声等级 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

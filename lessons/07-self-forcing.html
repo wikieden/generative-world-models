@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 7 章 · 蒸馏到少步因果：DMD → CausVid → Self Forcing · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html" class="cur"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="7-dmd-causvid-self-forcing">第 7 章 · 蒸馏到少步因果：DMD → CausVid → Self Forcing</h1><div class="run"><a class="btn" href="../animations/07-self-forcing.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/generative-world-models/blob/main/code/notebooks/ch07_self_forcing.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch07_self_forcing.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/generative-world-models
+cd generative-world-models/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch07_self_forcing.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：一个 50 步、双向注意力、生成一段要 100 秒的视频大模型，怎么变成 4 步、因果、首帧 0.7 秒的流式模型？CausVid 已经做到了，Self Forcing 又改了什么？<br />
+讲解日期：2026-12-01 · 上一章：<a href="../lessons/06-action-injection.html">第 6 章 动作注入</a> · 下一章：<a href="../lessons/08-realtime.html">第 8 章 实时系统工程</a><br />
+对应原文：CausVid <code>materials/text/papers/2412.07772-causvid.txt</code> 图 1（L30–L40）、摘要（L44–L63）、DMD（L285–L300）、块因果 mask（L344–L374）、非对称蒸馏（L413–L433）；Self Forcing <code>2506.08009-self-forcing.txt</code> 摘要（L17–L30）、§1（L81–L105）、CausVid 的问题（L139–L143）、§3.2 自 rollout（L218–L232）、梯度截断（L276–L290）、§3.3 整段分布匹配（L292–L300）、表 1（L436–L452）；Self Forcing++ <code>2510.02283-self-forcing-pp.txt</code>（L30–L33、L94–L116）<br />
+本章缩写：DMD = Distribution Matching Distillation（分布 / 匹配 / 蒸馏）；KL = Kullback–Leibler divergence（KL 散度）；ODE = Ordinary Differential Equation（常 / 微分 / 方程）；TF / DF / SF = Teacher / Diffusion / Self Forcing（老师 / 扩散 / 自己 强制）；SiD = Score identity Distillation（分数 / 恒等式 / 蒸馏）；GAN = Generative Adversarial Network（生成 / 对抗 / 网络）；KV cache = Key-Value cache（键 / 值 / 缓存）；VBench = Video Benchmark（视频 / 基准）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<p>本章分 4 小步讲：</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>DMD：两个打分之差推着学生走</td>
+</tr>
+<tr>
+<td>2</td>
+<td>CausVid：双向老师教因果学生，50 步 → 4 步</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Self Forcing：训练时就用自己的输出当历史</td>
+</tr>
+<tr>
+<td>4</td>
+<td>怎么训得起：梯度截断；Self Forcing++ 拉到 4 分钟</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">讲解</h2>
+<h3 id="dmd2026-12-01">第一步：DMD：两个打分之差推着学生走（2026-12-01）</h3>
+<p><strong>类比：两个评委。</strong> 学生画了一幅画。评委甲只看过真画，告诉你"往哪改更像真画"；评委乙专门研究这个学生的画，告诉你"往哪改更像你平时的画"。两人意见之差，就是"离真画还差什么"。</p>
+<p><strong>DMD</strong>（CausVid §3，L285–L300）：学生生成器 <span class="arithmatex">\(G_\phi\)</span> 一步（或几步）把噪声 <span class="arithmatex">\(\epsilon\)</span> 变成样本。目标是让学生的分布 <span class="arithmatex">\(p_{\text{gen}}\)</span> 接近数据分布 <span class="arithmatex">\(p_{\text{data}}\)</span>，最小化反向 KL。它的梯度可以写成两个<strong>打分函数</strong>（score，分布的对数密度梯度）之差：</p>
+<div class="arithmatex">\[
+\nabla_\phi \mathcal{L}_{\text{DMD}} \approx -\mathbb{E}_t\left[\big(s_{\text{data}}(x_t, t) - s_{\text{gen}}(x_t, t)\big)\frac{\partial G_\phi(\epsilon)}{\partial \phi}\right]
+\]</div>
+<ul>
+<li><span class="arithmatex">\(x_t\)</span>：学生的输出再加上第 <span class="arithmatex">\(t\)</span> 档噪声；</li>
+<li><span class="arithmatex">\(s_{\text{data}}\)</span>：冻结的预训练扩散模型（"评委甲"，也叫 <span class="arithmatex">\(s_{\text{real}}\)</span>）；</li>
+<li><span class="arithmatex">\(s_{\text{gen}}\)</span>：一个在线训练、专门拟合学生当前输出的扩散模型（"评委乙"，也叫 <span class="arithmatex">\(s_{\text{fake}}\)</span>）。</li>
+</ul>
+<p><strong>例子</strong>（一维玩具，代码见章末）：数据是 <span class="arithmatex">\(\mathcal{N}(2, 0.5^2)\)</span>，学生 <span class="arithmatex">\(x = \mu + s z\)</span> 从 <span class="arithmatex">\(\mu = 0, s = 2\)</span> 出发；评委乙直接用学生分布的解析打分：</p>
+<table>
+<thead>
+<tr>
+<th>训练步数</th>
+<th><span class="arithmatex">\(\mu\)</span></th>
+<th><span class="arithmatex">\(s\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0.000</td>
+<td>2.000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.972</td>
+<td>1.110</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1.784</td>
+<td>0.532</td>
+</tr>
+<tr>
+<td>200</td>
+<td>2.000</td>
+<td>0.500</td>
+</tr>
+</tbody>
+</table>
+<p>两个打分之差推着学生的均值和方差一起对齐数据。注意学生从没见过"成对的（噪声 → 老师输出）"，只看分布对不对——这是 DMD 能做一步、少步生成的关键。</p>
+<p><strong>补基础</strong>：渐进蒸馏、一致性模型等少步方法，见<a href="https://wikieden.github.io/diffusion-from-scratch/lessons/17-few-step.html">《从零读懂扩散模型》第 17 章 少步生成</a>；打分函数见<a href="https://wikieden.github.io/diffusion-from-scratch/lessons/09-score-langevin.html">第 9 章</a>。</p>
+<p><strong>一句话</strong>：DMD 用"真数据的打分 − 学生分布的打分"推学生，只要求分布对齐，不要求逐样本复刻老师，所以能把几十步压到几步。</p>
+<h3 id="causvid50-4-2026-12-01">第二步：CausVid：双向老师教因果学生，50 步 → 4 步（2026-12-01）</h3>
+<p><strong>起点</strong>（图 1，L30–L40）：双向视频扩散模型生成 128 帧要 <strong>219 秒</strong>，看完整段才看得到第一帧。</p>
+<p><strong>CausVid 的三件事</strong>：</p>
+<ol>
+<li><strong>块因果注意力</strong>（L344–L374）：帧按块分组，块内双向、块间只看过去（式 5）：</li>
+</ol>
+<p>$<span class="arithmatex">\(M_{ij} = 1 \iff \lfloor j/k \rfloor \le \lfloor i/k \rfloor\)</span>$</p>
+<p>块内双向是因为 VAE 解码至少要一整块潜变量帧（第 2 章）。第 9 章有这个 mask 的图。</p>
+<ol start="2">
+<li>
+<p><strong>非对称蒸馏</strong>（L413–L433）：老师是<strong>双向</strong>的（质量高），学生是<strong>因果</strong>的。原文试过先训一个因果老师再蒸馏，结果更差——因果老师本来就弱，还会把误差累积传给学生。</p>
+</li>
+<li>
+<p><strong>ODE 初始化</strong>：先用老师的 ODE 去噪轨迹做一小批（噪声 → 干净）配对，让学生回归到干净帧，作为 DMD 的起点。</p>
+</li>
+</ol>
+<p><strong>结果</strong>：50 步 → 4 步；首帧延迟 1.3 秒，之后约 9.4 FPS（单卡，L39–L40）；VBench-Long 84.27（L44–L45）。有了因果结构就能用 KV cache（第 8 章）。</p>
+<p><strong>一句话</strong>：CausVid = 块因果的学生 + 双向的老师 + ODE 初始化 + DMD，把 50 步双向模型压成 4 步因果流式模型。</p>
+<h3 id="self-forcing2026-12-01">第三步：Self Forcing：训练时就用自己的输出当历史（2026-12-01）</h3>
+<p><strong>CausVid 的毛病</strong>（Self Forcing L139–L143）：CausVid 训练时学生的历史帧来自 DF 式的加噪真实帧，<strong>不是学生推理时真正会看到的自己的输出</strong>，所以 DMD "matching the wrong distribution"——又是第 1 章的 exposure bias。</p>
+<p><strong>Self Forcing 的做法</strong>（§3.2，L218–L232）：训练时就按推理的方式<strong>自回归地 rollout</strong>：每一帧都以自己刚生成的干净帧为历史，训练时也用 KV cache；生成完整段视频后，再在<strong>整段</strong>上算分布匹配损失（DMD、SiD 或 GAN 都行，§3.3，L292–L300）：</p>
+<table>
+<thead>
+<tr>
+<th>训练方式</th>
+<th>训练时的历史</th>
+<th>损失</th>
+<th>推理时的历史</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Teacher Forcing</td>
+<td>真实帧（干净）</td>
+<td>逐帧去噪</td>
+<td>自己画的 ✗</td>
+</tr>
+<tr>
+<td>Diffusion Forcing</td>
+<td>真实帧（加噪）</td>
+<td>逐帧去噪</td>
+<td>自己画的 ✗</td>
+</tr>
+<tr>
+<td>Self Forcing</td>
+<td><strong>自己画的</strong></td>
+<td>整段分布匹配</td>
+<td>自己画的 ✓</td>
+</tr>
+</tbody>
+</table>
+<p>原文把它比作 GAN（L111–L117）：生成器训练和推理走的是同一个过程，天然没有 exposure bias。</p>
+<p><img alt="三种训练方式的历史从哪来" src="../figures/07-self-forcing-paradigms.png" />
+<em>图 7-1 · Self Forcing 图 1 的意思：只有 SF 训练时的历史和推理时一致</em></p>
+<p><strong>结果</strong>（表 1，L436–L452；单 H100，832×480，同为 Wan-1.3B 底座）：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>吞吐</th>
+<th>首帧延迟</th>
+<th>VBench 总分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wan2.1（双向，原模型）</td>
+<td>0.78 FPS</td>
+<td>103 s</td>
+<td>84.26</td>
+</tr>
+<tr>
+<td>CausVid（官方实现，同底座）</td>
+<td>17.0 FPS</td>
+<td>0.69 s</td>
+<td>81.20</td>
+</tr>
+<tr>
+<td><strong>Self Forcing（分块）</strong></td>
+<td><strong>17.0 FPS</strong></td>
+<td><strong>0.69 s</strong></td>
+<td><strong>84.31</strong></td>
+</tr>
+<tr>
+<td>Self Forcing（逐帧）</td>
+<td>8.9 FPS</td>
+<td>0.45 s</td>
+<td>84.26</td>
+</tr>
+</tbody>
+</table>
+<p>和 CausVid 同速，质量从 81.20 回到双向原模型的水平；首帧延迟比原模型快约 150 倍。</p>
+<p><img alt="首帧延迟对比" src="../figures/07-self-forcing-speed.png" />
+<em>图 7-2 · Self Forcing 表 1，纵轴对数刻度</em></p>
+<p><strong>一句话</strong>：Self Forcing 训练时就自回归地用自己的输出当历史，再在整段视频上做分布匹配，消掉了 CausVid 仍然存在的训练—推理不一致。</p>
+<h3 id="self-forcing2026-12-01_1">第四步：怎么训得起：梯度截断；Self Forcing++（2026-12-01）</h3>
+<p><strong>问题</strong>：自 rollout 要一帧帧顺序生成，每帧还有几步去噪，全部反传显存吃不消（L230–L232）。</p>
+<p><strong>三招</strong>（L276–L290）：</p>
+<ol>
+<li>用<strong>少步</strong>模型（4 步）当生成器；</li>
+<li><strong>梯度只回传每帧最后一步去噪</strong>；</li>
+<li>每个序列<strong>随机挑</strong>一个去噪步 <span class="arithmatex">\(s \in [1, T]\)</span> 当"最后一步"，保证所有中间步都轮得到监督；同时切断梯度流进 KV cache（历史帧不接梯度）。</li>
+</ol>
+<p><strong>算一笔账</strong>：21 个潜变量帧 × 4 步去噪，全反传要穿过 84 次网络调用；截断后只有 21 次。原文图 6：SF 每次迭代的训练时间和 TF、DF 差不多，同样的训练时长下质量更好（L515–L522）。</p>
+<p><strong>场景代码</strong>（Self Forcing 训练一次的骨架；<code>gen</code> 是 4 步因果学生，<code>dmd_loss</code> 是第一步的两个打分之差）：</p>
+<pre><code class="language-python">import random, torch
+
+def self_forcing_step(gen, dmd_loss, n_frames=21, steps=(999, 750, 500, 250)):
+    cache, frames = gen.empty_kv_cache(), []
+    for i in range(n_frames):
+        x = torch.randn(gen.latent_shape)
+        s = random.randint(1, len(steps))                   # 这一帧随机挑第 s 步当&quot;最后一步&quot;
+        for j, t in enumerate(steps[:s]):
+            last = (j == s - 1)
+            with torch.set_grad_enabled(last):              # 只有最后一步接梯度
+                x0 = gen(x, t, kv_cache=cache)
+            if not last:
+                x = gen.renoise(x0.detach(), steps[j + 1])
+        frames.append(x0)
+        cache.append(gen.kv_of(x0.detach()))                # 用自己的输出当历史；历史不接梯度
+    return dmd_loss(torch.stack(frames, 1))                 # 整段视频上做分布匹配
+</code></pre>
+<p><strong>Self Forcing++</strong>（L94–L116）：老师只会生成 5 秒，学生被训到 5 秒以后就开始崩。做法：让学生自己 rollout 远超 5 秒的长视频，从里面<strong>截取片段</strong>交给老师打分（老师在任何 5 秒窗口里都是好老师），不需要长视频数据。生成长度做到 <strong>4 分 15 秒</strong>（L30–L33），约是训练长度的 51 倍（原文说 50×）。</p>
+<p><strong>一句话</strong>：少步生成器 + 只反传最后一步 + 随机挑退出步，让自 rollout 训得起；Self Forcing++ 让老师给学生长 rollout 里的片段打分，把生成拉到 4 分钟。</p>
+<h3 id="_2">动画演示：训练时用谁的帧当历史</h3>
+<p><img alt="Teacher forcing vs Self Forcing" src="../animations/07-self-forcing.gif" /></p>
+<p>可交互版：<a href="../animations/07-self-forcing.html">animations/07-self-forcing.html</a>（选择：训练方式；滑块：画到第几帧；开关：显示梯度截断）</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>上排是训练时的历史，下排是推理时的历史（第三步）；</li>
+<li>teacher forcing：训练用真实帧、推理用自己画的，每帧都打 ✗；</li>
+<li>Self Forcing：两排一样；勾上"梯度"，每帧 4 步去噪里只有红色那步接梯度（第四步）。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：DMD 里如果学生已经和数据分布完全一样，两个打分之差是多少？梯度是多少？</p>
+<p><strong>题 2</strong>（第二步）：CausVid 为什么不先训一个因果老师再蒸馏？用"老师的上限"和"误差传给学生"两个角度说。</p>
+<p><strong>题 3</strong>（第三步）：Self Forcing 和 CausVid 速度完全一样（17.0 FPS / 0.69 s）。从推理代码的角度看，两者有什么区别？没有区别的话，Self Forcing 改的是什么？</p>
+<p><strong>题 4</strong>（第四步）：每帧 4 步、30 个潜变量帧、批大小 8，全反传和截断各要穿过多少次网络调用？如果不切断梯度流进 KV cache，截断后的数会变吗？</p>
+<p><strong>作答</strong>：（待作答）</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>两个评委打分差：真画减你画，推着学生走；不抄老师每一笔，只求分布对得上；</p>
+<p>双向老师教因果，块内互看块间只看前，ODE 起步 DMD 收尾；</p>
+<p>训练就用自己画，历史一致不偏差；</p>
+<p>只传最后一步梯度，退出步随机抽；老师看片段，学生跑四分钟。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>G14、G15（见 <a href="../review.html">review.md</a>）；练习作答后按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Self Forcing（arXiv 2506.08009）</td>
+<td>§3（L146–L370）、表 1（L436–L452）、消融（L505–L522）</td>
+<td>自 rollout、梯度截断、滚动 KV cache</td>
+</tr>
+<tr>
+<td>★ CausVid（arXiv 2412.07772）</td>
+<td>§3–§4（L285–L440）</td>
+<td>块因果、非对称蒸馏、ODE 初始化</td>
+</tr>
+<tr>
+<td>Self Forcing++（arXiv 2510.02283）</td>
+<td>§1（L94–L116）</td>
+<td>不用长视频数据把生成拉到 4 分钟</td>
+</tr>
+<tr>
+<td>DMD / DMD2（arXiv 2311.18828 / 2405.14867）</td>
+<td>方法一节</td>
+<td>DMD 的原始推导（编号取自调研报告，未下载）</td>
+</tr>
+<tr>
+<td><a href="https://wikieden.github.io/diffusion-from-scratch/lessons/17-few-step.html">《从零读懂扩散模型》第 17 章</a></td>
+<td>全章</td>
+<td>渐进蒸馏、一致性模型</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>反向 KL 的梯度</strong>：<span class="arithmatex">\(\nabla_\phi \text{KL}(p_{\text{gen}} \Vert p_{\text{data}}) = \mathbb{E}\big[(\nabla_x \log p_{\text{gen}}(x) - \nabla_x \log p_{\text{data}}(x)) \partial x / \partial\phi\big]\)</span>；DMD 在各个噪声等级上算这个，再取平均，用扩散模型估计两个打分。</li>
+<li><strong>反向 KL 的倾向</strong>：反向 KL 会"挑一个模式"（mode-seeking），学生宁可漏掉一些模式也不画到两个模式之间——正好避免第 4 章的"糊"。</li>
+<li><strong>截断反传</strong>：只对计算图的一部分求梯度，是有偏但低方差的估计；随机挑退出步让偏差在期望上分摊到所有步。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\nabla_\phi\mathcal{L}_{\text{DMD}} \approx -\mathbb{E}_t[(s_{\text{data}} - s_{\text{gen}})\,\partial G_\phi/\partial\phi]\)</span></td>
+<td>DMD 梯度（CausVid 式 4）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(M_{ij} = 1 \iff \lfloor j/k \rfloor \le \lfloor i/k \rfloor\)</span></td>
+<td>块因果注意力 mask（CausVid 式 5）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p_\theta(x^{1:N}) = \prod_i p_\theta(x^i \mid x^{&lt;i})\)</span>，<span class="arithmatex">\(x^{&lt;i}\)</span> 是自己生成的</td>
+<td>Self Forcing 的自 rollout</td>
+</tr>
+<tr>
+<td>反传次数：全部 <span class="arithmatex">\(N \times T\)</span>，截断后 <span class="arithmatex">\(N\)</span></td>
+<td>梯度截断省下的量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>用 Python（NumPy）把讲义里讲过的数算一遍，不算练习题。代码在仓库本地 <code>generative-world-models/solutions/chapter-code/ch07_self_forcing.py</code>，配套测试 <code>tests/test_ch05_08.py</code>，notebook 在 <code>notebooks/ch07_self_forcing.ipynb</code>。Mac 上直接能跑，不需要 GPU：</p>
+<p><code>bash  
+cd generative-world-models/solutions/chapter-code  
+uv run python ch07_self_forcing.py  
+uv run pytest tests/test_ch05_08.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步</td>
+<td>DMD 梯度</td>
+<td><code>dmd_toy</code></td>
+<td>0 / 3 / 10 / 200 步：μ = 0 / 0.972 / 1.784 / 2.000，s = 2 / 1.110 / 0.532 / 0.500</td>
+</tr>
+<tr>
+<td>第三步</td>
+<td>Self Forcing 表 1</td>
+<td><code>SPEED</code></td>
+<td>双向 103 s → 分块 0.69 s，快 149 倍</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>反传次数</td>
+<td><code>backprop_steps</code>、<code>random_exit_steps</code></td>
+<td>84 → 21；8 个序列的退出步 [4, 3, 3, 2, 2, 1, 1, 1]</td>
+</tr>
+<tr>
+<td>第四步</td>
+<td>Self Forcing++ 长度</td>
+<td>—</td>
+<td>255 s / 5 s = 51 倍</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">x = mu + s * z                                  # 学生生成
+s_real = -(x - data_mu) / data_s ** 2           # 评委甲：真数据分布的打分
+s_fake = -(x - mu) / s ** 2                     # 评委乙：学生当前分布的打分
+diff = s_real - s_fake
+mu -= lr * -(diff * 1.0).mean()                 # ∂x/∂μ = 1
+s -= lr * -(diff * z).mean()                    # ∂x/∂s = z
+</code></pre>
+<p><strong>代码里才看得到的 3 件事</strong>：</p>
+<ul>
+<li>玩具里两个打分都用解析式，真 DMD 里 <span class="arithmatex">\(s_{\text{data}}\)</span> 是冻结的老师扩散模型、<span class="arithmatex">\(s_{\text{gen}}\)</span> 是一个和学生交替训练的扩散模型，这两个都要在"加了第 <span class="arithmatex">\(t\)</span> 档噪声"的样本上算；玩具省掉了加噪这一步；</li>
+<li>学习率 0.05、批 4096 个样本，所以几步就收敛；真模型要几千步，因为 <span class="arithmatex">\(s_{\text{gen}}\)</span> 也在追着学生变；</li>
+<li><code>random_exit_steps</code> 抽出来的数排好了序只是巧合（种子 0），真训练里每个序列独立抽。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>dmd_toy</code> 的数据换成两个高斯的混合（如 −2 和 +2 各一半），学生（单个高斯）会停在哪？对照"反向 KL 挑一个模式"；</li>
+<li>把 <code>backprop_steps</code> 的去噪步数改成 50，截断省了多少？</li>
+</ul><nav class="pager"><a href="06-action-injection.html">← 第 6 章 · 动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="08-realtime.html">第 8 章 · 实时系统工程：分块、KV cache、sink →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

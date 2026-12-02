@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="400" viewBox="0 0 900 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">四种训练配置，只差在“每一帧加多少噪”</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">每格是一帧，颜色越深噪声越大（0 = 干净，10 = 纯噪声）。Diffusion Forcing 让每帧独立随机，于是其他三种都是它的特例。</text>
+<text x="220.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#7c3aed" text-anchor="end" font-weight="bold">全序列扩散</text>
+<rect x="240.0" y="70.0" width="75.0" height="48.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="277.5" y="98.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<rect x="325.0" y="70.0" width="75.0" height="48.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="362.5" y="98.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<rect x="410.0" y="70.0" width="75.0" height="48.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="447.5" y="98.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<rect x="495.0" y="70.0" width="75.0" height="48.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="532.5" y="98.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<rect x="580.0" y="70.0" width="75.0" height="48.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="617.5" y="98.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<rect x="665.0" y="70.0" width="75.0" height="48.0" rx="4" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="702.5" y="98.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<text x="220.0" y="174.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#2563eb" text-anchor="end" font-weight="bold">teacher forcing</text>
+<rect x="240.0" y="142.0" width="75.0" height="48.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="277.5" y="170.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<rect x="325.0" y="142.0" width="75.0" height="48.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="362.5" y="170.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<rect x="410.0" y="142.0" width="75.0" height="48.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="447.5" y="170.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<rect x="495.0" y="142.0" width="75.0" height="48.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="532.5" y="170.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<rect x="580.0" y="142.0" width="75.0" height="48.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="617.5" y="170.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<rect x="665.0" y="142.0" width="75.0" height="48.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="702.5" y="170.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<text x="220.0" y="246.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#16a34a" text-anchor="end" font-weight="bold">Diffusion Forcing</text>
+<rect x="240.0" y="214.0" width="75.0" height="48.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.7999999999999999"/>
+<text x="277.5" y="242.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=9</text>
+<rect x="325.0" y="214.0" width="75.0" height="48.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.64"/>
+<text x="362.5" y="242.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=7</text>
+<rect x="410.0" y="214.0" width="75.0" height="48.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.48000000000000004"/>
+<text x="447.5" y="242.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=5</text>
+<rect x="495.0" y="214.0" width="75.0" height="48.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.24"/>
+<text x="532.5" y="242.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=2</text>
+<rect x="580.0" y="214.0" width="75.0" height="48.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.32"/>
+<text x="617.5" y="242.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=3</text>
+<rect x="665.0" y="214.0" width="75.0" height="48.0" rx="4" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="702.5" y="242.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<text x="220.0" y="318.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#ea580c" text-anchor="end" font-weight="bold">金字塔（MAGI-1 类）</text>
+<rect x="240.0" y="286.0" width="75.0" height="48.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.08"/>
+<text x="277.5" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=0</text>
+<rect x="325.0" y="286.0" width="75.0" height="48.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.24"/>
+<text x="362.5" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=2</text>
+<rect x="410.0" y="286.0" width="75.0" height="48.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.4"/>
+<text x="447.5" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="normal">k=4</text>
+<rect x="495.0" y="286.0" width="75.0" height="48.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.5599999999999999"/>
+<text x="532.5" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=6</text>
+<rect x="580.0" y="286.0" width="75.0" height="48.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.72"/>
+<text x="617.5" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=8</text>
+<rect x="665.0" y="286.0" width="75.0" height="48.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.88"/>
+<text x="702.5" y="314.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="normal">k=10</text>
+<text x="277.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第 1 帧</text>
+<text x="362.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第 2 帧</text>
+<text x="447.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第 3 帧</text>
+<text x="532.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第 4 帧</text>
+<text x="617.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第 5 帧</text>
+<text x="702.0" y="370.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">第 6 帧</text>
+<text x="770.0" y="120.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">← 所有帧同一档</text>
+<text x="770.0" y="192.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">← 只有最后一帧加噪</text>
+<text x="770.0" y="264.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">← 每帧随便抽</text>
+<text x="770.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">← 越往后越吵</text>
+</svg>

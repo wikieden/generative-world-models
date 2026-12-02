@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>附录 · 缩写与术语表 · 生成式世界模型</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">生成式世界模型</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">生成式世界模型</div><a href="index.html">讲义目录</a><a href="01-video-vs-world.html"><span class="n">1</span>录像 vs 游戏：交互式世界模型在学什么</a><a href="02-tokenizer.html"><span class="n">2</span>Tokenizer：把视频压成潜变量</a><a href="03-genie-lam.html"><span class="n">3</span>Genie：离散 token、MaskGIT 和潜在动作</a><a href="04-diffusion-wm.html"><span class="n">4</span>DIAMOND 与 GameNGen：连续扩散当世界模型</a><a href="05-diffusion-forcing.html"><span class="n">5</span>Diffusion Forcing：每一帧自己的噪声等级</a><a href="06-action-injection.html"><span class="n">6</span>动作怎么送进模型：adaLN、cross-attention、Plücker</a><a href="07-self-forcing.html"><span class="n">7</span>蒸馏到少步因果：DMD → CausVid → Self Forcing</a><a href="08-realtime.html"><span class="n">8</span>实时系统工程：分块、KV cache、sink</a><a href="09-full-stack.html"><span class="n">9</span>全流程开源框架：minWM 与 Matrix-Game</a><a href="10-memory.html"><span class="n">10</span>长时记忆：转回来还是不是原来那面墙</a><a href="11-evaluation.html"><span class="n">11</span>评测：指标会被作弊，物理和画质是两回事</a><a href="12-frontier.html"><span class="n">12</span>前沿与路线之争：渲染器、状态机和 agent</a><a href="appendix-glossary.html" class="cur">附录 · 缩写与术语表</a></nav><main>
+<h1 id="_1">附录 · 缩写与术语表</h1>
+<blockquote>
+<p>讲义、复习卡片和动画说明里出现的缩写都登记在这里：英文全称 + 逐词中文 + 第一次出现的位置。初始条目来自 调研报告 的缩写清单（2026-11-11），讲新章节时随讲随补。</p>
+</blockquote>
+<h2 id="_2">缩写</h2>
+<table>
+<thead>
+<tr>
+<th>缩写</th>
+<th>全称</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2AFC</td>
+<td>Two-Alternative Forced Choice</td>
+<td>二选一 / 强制选择</td>
+<td>第 11 章</td>
+</tr>
+<tr>
+<td>3DGS</td>
+<td>3D Gaussian Splatting</td>
+<td>三维 / 高斯 / 泼溅</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>AAPT</td>
+<td>Autoregressive Adversarial Post-Training</td>
+<td>自回归 / 对抗 / 后训练</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>adaLN</td>
+<td>adaptive Layer Normalization</td>
+<td>自适应 / 层 / 归一化</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>AE</td>
+<td>AutoEncoder</td>
+<td>自 / 编码器</td>
+<td>第 2 章</td>
+</tr>
+<tr>
+<td>APT</td>
+<td>Adversarial Post-Training</td>
+<td>对抗 / 后训练</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>AR</td>
+<td>AutoRegressive</td>
+<td>自 / 回归</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>CD</td>
+<td>Consistency Distillation</td>
+<td>一致性 / 蒸馏</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>CDF</td>
+<td>Causal Diffusion Forcing</td>
+<td>因果 / 扩散 / 强制</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>CFG</td>
+<td>Classifier-Free Guidance</td>
+<td>无 / 分类器 / 引导</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>CV / DV</td>
+<td>Continuous / Discrete Video tokenizer</td>
+<td>连续 / 离散 视频 tokenizer（Cosmos 命名）</td>
+<td>第 2 章</td>
+</tr>
+<tr>
+<td>DDIM</td>
+<td>Denoising Diffusion Implicit Models</td>
+<td>去噪 / 扩散 / 隐式 / 模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>DDPM</td>
+<td>Denoising Diffusion Probabilistic Models</td>
+<td>去噪 / 扩散 / 概率 / 模型</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>DF</td>
+<td>Diffusion Forcing</td>
+<td>扩散 / 强制</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>DFoT</td>
+<td>Diffusion Forcing Transformer</td>
+<td>扩散 / 强制 / Transformer</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>DIAMOND</td>
+<td>DIffusion As a Model Of eNvironment Dreams</td>
+<td>把扩散当作环境梦境的模型（论文自己的名字）</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>DiT</td>
+<td>Diffusion Transformer</td>
+<td>扩散 / Transformer</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>DMD</td>
+<td>Distribution Matching Distillation</td>
+<td>分布 / 匹配 / 蒸馏</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>EDM</td>
+<td>Elucidating the Design space of diffusion Models</td>
+<td>阐明 / 设计空间 / 扩散模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>ELBO</td>
+<td>Evidence Lower BOund</td>
+<td>证据 / 下界</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>EMA</td>
+<td>Exponential Moving Average</td>
+<td>指数 / 滑动 / 平均</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>FLOPs</td>
+<td>Floating-point Operations</td>
+<td>浮点 / 运算次数</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>FOV</td>
+<td>Field of View</td>
+<td>视 / 场</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>FP8</td>
+<td>8-bit Floating Point</td>
+<td>8 位 / 浮点</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>FPS</td>
+<td>Frames Per Second</td>
+<td>每秒 / 帧数</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>FSDP</td>
+<td>Fully Sharded Data Parallel</td>
+<td>完全 / 分片 / 数据并行</td>
+<td>第 12 章</td>
+</tr>
+<tr>
+<td>FSQ</td>
+<td>Finite Scalar Quantization</td>
+<td>有限 / 标量 / 量化</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>FVD</td>
+<td>Fréchet Video Distance</td>
+<td>弗雷歇 / 视频 / 距离</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>GAN</td>
+<td>Generative Adversarial Network</td>
+<td>生成 / 对抗 / 网络</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>GWM</td>
+<td>General World Model</td>
+<td>通用 / 世界 / 模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>HG</td>
+<td>History Guidance</td>
+<td>历史 / 引导</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>HNS</td>
+<td>Human-Normalized Score</td>
+<td>人类 / 归一化 / 分数</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>HUD</td>
+<td>Heads-Up Display</td>
+<td>抬头 / 显示（游戏底部的血量弹药栏）</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>I2V / T2V</td>
+<td>Image / Text-to-Video</td>
+<td>图像 / 文本 到视频</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>ID / OOD</td>
+<td>In-Distribution / Out-Of-Distribution</td>
+<td>分布内 / 分布外</td>
+<td>第 11 章</td>
+</tr>
+<tr>
+<td>IoU</td>
+<td>Intersection over Union</td>
+<td>交集 / 比 / 并集</td>
+<td>第 11 章</td>
+</tr>
+<tr>
+<td>IRIS</td>
+<td>Imagination with auto-Regression over an Inner Speech</td>
+<td>在"内心语言"上自回归的想象（论文自己的名字）</td>
+<td>第 3 章</td>
+</tr>
+<tr>
+<td>JEPA</td>
+<td>Joint-Embedding Predictive Architecture</td>
+<td>联合 / 嵌入 / 预测 / 架构</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>KL</td>
+<td>Kullback–Leibler divergence</td>
+<td>KL / 散度</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>Key-Value cache</td>
+<td>键 / 值 / 缓存</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>LAM</td>
+<td>Latent Action Model</td>
+<td>潜在 / 动作 / 模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>LFQ</td>
+<td>Lookup-Free Quantization</td>
+<td>免查表 / 量化</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>LLM</td>
+<td>Large Language Model</td>
+<td>大型 / 语言 / 模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>LN</td>
+<td>LayerNorm</td>
+<td>层 / 归一化</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>LPIPS</td>
+<td>Learned Perceptual Image Patch Similarity</td>
+<td>学习到的 / 感知 / 图像块 / 相似度</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>LSD</td>
+<td>Live-Stream Diffusion</td>
+<td>直播 / 流 / 扩散</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>MaskGIT</td>
+<td>Masked Generative Image Transformer</td>
+<td>掩码 / 生成式 / 图像 / Transformer</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>MCG</td>
+<td>Monte Carlo Guidance</td>
+<td>蒙特卡洛 / 引导</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>MLLM</td>
+<td>Multimodal Large Language Model</td>
+<td>多模态 / 大 / 语言模型</td>
+<td>第 11 章</td>
+</tr>
+<tr>
+<td>MLP</td>
+<td>Multi-Layer Perceptron</td>
+<td>多层 / 感知机</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>MMDiT</td>
+<td>Multi-Modal Diffusion Transformer</td>
+<td>多模态 / 扩散 / Transformer</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>MoC</td>
+<td>Mixture of Contexts</td>
+<td>混合 / 上下文</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>Mixture of Experts</td>
+<td>混合 / 专家</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>MPC</td>
+<td>Model Predictive Control</td>
+<td>模型 / 预测 / 控制</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>MPS</td>
+<td>Metal Performance Shaders</td>
+<td>Metal / 性能 / 着色器，Apple GPU 后端</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>MSE</td>
+<td>Mean Squared Error</td>
+<td>均方 / 误差</td>
+<td>第 11 章</td>
+</tr>
+<tr>
+<td>NFE</td>
+<td>Number of Function Evaluations</td>
+<td>函数 / 调用 / 次数（跑几次网络）</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>ODE</td>
+<td>Ordinary Differential Equation</td>
+<td>常 / 微分 / 方程</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>PRoPE</td>
+<td>Projective RoPE</td>
+<td>投影式旋转位置编码（按缩写拆，原文未展开）</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>PSNR</td>
+<td>Peak Signal-to-Noise Ratio</td>
+<td>峰值 / 信噪比</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>RL</td>
+<td>Reinforcement Learning</td>
+<td>强化 / 学习</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>RNN</td>
+<td>Recurrent Neural Network</td>
+<td>循环 / 神经 / 网络</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>RoPE</td>
+<td>Rotary Position Embedding</td>
+<td>旋转 / 位置 / 嵌入</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>RTFM</td>
+<td>Real-Time Frame Model</td>
+<td>实时 / 帧 / 模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>SDPA</td>
+<td>Scaled Dot-Product Attention</td>
+<td>缩放 / 点积 / 注意力</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>SfM</td>
+<td>Structure from Motion</td>
+<td>从运动 / 恢复结构</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>SiD</td>
+<td>Score identity Distillation</td>
+<td>分数 / 恒等式 / 蒸馏</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>SIMA</td>
+<td>Scalable Instructable Multiworld Agent</td>
+<td>可扩展 / 可指令 / 多世界 / 智能体</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>SSM</td>
+<td>State Space Model</td>
+<td>状态 / 空间 / 模型</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>ST</td>
+<td>Spatio-Temporal</td>
+<td>时 / 空</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>surfel</td>
+<td>surface element</td>
+<td>表面 / 元素（面元）</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>TAEHV</td>
+<td>Tiny AutoEncoder for HunyuanVideo</td>
+<td>微型 / 自编码器 / 混元视频</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>TF / SF</td>
+<td>Teacher Forcing / Self Forcing</td>
+<td>老师 / 强制；自己 / 强制</td>
+<td>第 1、7 章</td>
+</tr>
+<tr>
+<td>TPU</td>
+<td>Tensor Processing Unit</td>
+<td>张量 / 处理 / 单元</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>UE</td>
+<td>Unreal Engine</td>
+<td>虚幻 / 引擎</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>V-JEPA</td>
+<td>Video Joint-Embedding Predictive Architecture</td>
+<td>视频 / 联合 / 嵌入 / 预测 / 架构</td>
+<td>第 12 章</td>
+</tr>
+<tr>
+<td>VAE</td>
+<td>Variational AutoEncoder</td>
+<td>变分 / 自编码器</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>VBench</td>
+<td>Video Benchmark</td>
+<td>视频 / 基准</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>VGGT</td>
+<td>Visual Geometry Grounded Transformer</td>
+<td>视觉 / 几何 / 落地 / Transformer</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>VMem</td>
+<td>surfel-indexed View Memory</td>
+<td>以面元为索引的 / 视图 / 记忆</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>VPT</td>
+<td>Video PreTraining</td>
+<td>视频 / 预训练</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>VQ</td>
+<td>Vector Quantization</td>
+<td>向量 / 量化</td>
+<td>调研报告</td>
+</tr>
+<tr>
+<td>VQ-VAE</td>
+<td>Vector-Quantized Variational AutoEncoder</td>
+<td>向量量化 / 变分 / 自编码器</td>
+<td>第 2 章</td>
+</tr>
+<tr>
+<td>WASD</td>
+<td>W, A, S, D keys</td>
+<td>键盘上的四个移动键</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>WHAM</td>
+<td>World and Human Action Model</td>
+<td>世界 / 与人类 / 动作 / 模型</td>
+<td>调研报告</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">术语</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>意思</th>
+<th>第一次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>交互式世界模型 / 神经游戏引擎（interactive world model / neural game engine）</td>
+<td>能被按键操控的视频生成器，学 <span class="arithmatex">\(q(o_n \mid o_{&lt;n}, a_{\le n})\)</span></td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>观测（observation） <span class="arithmatex">\(o\)</span></td>
+<td>玩家看得到的画面像素</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>状态（state） <span class="arithmatex">\(S\)</span></td>
+<td>游戏内存里的真实状态，世界模型看不到</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>因果（causal）</td>
+<td>生成第 <span class="arithmatex">\(n\)</span> 帧时不能看未来的帧和动作</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>上下文 / 历史（context）</td>
+<td>生成下一帧时模型实际看得到的过去帧数</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>自回归漂移（auto-regressive drift） / exposure bias</td>
+<td>训练时喂真帧、推理时喂自己的帧，误差一帧帧滚雪球</td>
+<td>第 1 章</td>
+</tr>
+<tr>
+<td>压缩比</td>
+<td>一个潜变量位置替代多少个像素值：<span class="arithmatex">\(s_t s_h s_w \cdot 3 / C\)</span></td>
+<td>第 2 章</td>
+</tr>
+<tr>
+<td>潜在动作（latent action）</td>
+<td>从前后帧推出的离散"按键"码字，不需要动作标签</td>
+<td>第 3 章</td>
+</tr>
+<tr>
+<td>噪声增强（noise augmentation）</td>
+<td>训练时给上下文帧加噪并告诉模型加了多少，学会修正画歪的历史</td>
+<td>第 4 章</td>
+</tr>
+<tr>
+<td>调度矩阵（scheduling matrix）</td>
+<td>DF 采样时每一轮每一帧去噪到第几档</td>
+<td>第 5 章</td>
+</tr>
+<tr>
+<td>Plücker 嵌入</td>
+<td>每个像素一条光线 <span class="arithmatex">\((d, o\times d)\)</span>，把相机位姿逐像素告诉模型</td>
+<td>第 6 章</td>
+</tr>
+<tr>
+<td>非对称蒸馏</td>
+<td>双向老师教因果学生</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>自 rollout（self-rollout）</td>
+<td>训练时就按推理方式用自己的输出当历史</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>块因果注意力（block-causal attention）</td>
+<td>块内互相看、块间只看过去</td>
+<td>第 7 章</td>
+</tr>
+<tr>
+<td>首帧延迟 / 吞吐</td>
+<td>实时的两本账：第一帧多久出来、每秒出几帧</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>attention sink / frame sink</td>
+<td>最开头的帧常驻在 KV cache 里不被挤掉</td>
+<td>第 8 章</td>
+</tr>
+<tr>
+<td>误差缓冲（error buffer）</td>
+<td>攒下模型的残差，训练时加到历史上</td>
+<td>第 9 章</td>
+</tr>
+<tr>
+<td>漂移 vs 遗忘</td>
+<td>画坏了 vs 记不住转开的地方</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>回访一致性（revisit consistency）</td>
+<td>离开再回来，场景是否和原来一样</td>
+<td>第 10 章</td>
+</tr>
+<tr>
+<td>按案例泛化（case-based generalization）</td>
+<td>模仿最相近的训练样例，而不是学到规律</td>
+<td>第 11 章</td>
+</tr>
+<tr>
+<td>shortcut forcing</td>
+<td>Dreamer 4 的目标：DF + 以步长为条件的少步 shortcut 模型</td>
+<td>第 12 章</td>
+</tr>
+<tr>
+<td>神经渲染器路线</td>
+<td>引擎管逻辑、像素模型只重渲染（Matrix-Game 4.0）</td>
+<td>第 12 章</td>
+</tr>
+</tbody>
+</table>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/generative-world-models">github.com/wikieden/generative-world-models</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

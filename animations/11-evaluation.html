@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>评测陷阱</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 11 章 · 冻结画面的模型，回访一致性反而最好</h1>
+<p class="sub">配套讲义：<a href="../lessons/11-evaluation.html">第 11 章 · 评测：指标会被作弊，物理和画质是两回事</a>。相机在一条“全景”上先右移 20 帧、再左移回来。三个模型同时播放：真值、认真跟着相机画的 good（每帧有一点噪声）、崩了之后一直重复第一帧的 frozen。右边的柱子随着播放实时更新。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="t">第几帧</label><input type="range" id="t" min="0" max="40" step="1" value="0"><span id="tv">0</span></div>
+<p class="note">看点：① 播到第 40 帧（回到起点）：frozen 的“回访 PSNR”和真值一样满分，good 反而低；② 运动量：frozen 一直是 0；③ 相机跟随误差：frozen 每帧都错 3 格。只报一个指标，坏模型就能排第一。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['t'],F=[[0],[5],[10],[20],[30],[40]];
+const STRIP=memo('s',()=>{seed(4);const a=[];for(let i=0;i<400;i++)a.push(rnd());const b=[];for(let i=0;i<400;i++){let s=0;for(let k=-2;k<=2;k++)s+=a[Math.min(399,Math.max(0,i+k))];b.push(s/5)}return b});
+function posAt(t){return 100+(t<=20?3*t:60-3*(t-20))}
+function row(y,lab,t,kind){T(lab,20,y+16,'start','m');const p=kind=='frozen'?100:posAt(t);seed(10+t);for(let j=0;j<32;j++){let v=STRIP[p+j];if(kind=='good')v+=0.04*gauss();R(90+j*11,y,10,24,'var(--accent)',Math.max(.05,Math.min(.95,v)))}}
+function render(t){t=+t;row(60,'真值',t,'truth');row(100,'good',t,'good');row(140,'frozen',t,'frozen');
+ const back=t==40;const ps={truth:back?'∞':'—',good:back?'33.6':'—',frozen:back?'∞':'—'};
+ const mo={truth:t?0.10:0,good:t?0.10:0,frozen:0},ce={truth:0,good:0,frozen:t?3:0};
+ T('回访 PSNR',470,48,'start','s');T('运动量',540,48,'start','s');T('跟随误差',600,48,'start','s');
+ [['truth',60],['good',100],['frozen',140]].forEach(([k,y])=>{T(ps[k],470,y+16,'start','m');T(mo[k].toFixed(2),540,y+16,'start','m');T(ce[k].toFixed(0),600,y+16,'start','m')});
+ L(90,200,442,200,'var(--line)',1);const cp=90+(posAt(t)-100)*11/3*.5;C(cp,200,6,'var(--teal)',1);T(`相机位置（${t<=20?'向右':'向左'}）`,90,225,'start','s');
+ T(back?'回到起点：frozen 的回访 PSNR 和真值一样满分——但它根本没动过':'还没回到起点：回访 PSNR 要到第 40 帧才能算',20,280,'start','m');
+ cap(`第 ${t} 帧`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>
